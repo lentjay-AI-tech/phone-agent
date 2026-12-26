@@ -142,3 +142,13 @@ recorder supports it).
 - Tests: `node tests/flowforge-offline.test.js` 39/39 (routing image/
   video/img2vid/persona/blocked, camera/aspect/duration, scene keywords,
   seed determinism/variation/persona, size caps) + brain + modular suites.
+
+## Addendum 2026-12-26 — Real Flow BANNED in agent (v1.3)
+Every Flow button, chip, dialog and typed/spoken Flow prompt opens **Our
+Flow (FlowForge) offline inside the agent** — image, video or
+image-to-video. The real external Google Flow route, its credits/plans
+ledger and external Vids handoff are removed/banned in this agent: no
+`labs.google` / `vids.google` links or handlers remain in `app/`.
+`flow: <prompt>` = offline video, `flow image of <prompt>` = offline
+image, `open flow` = FlowForge studio dialog. Regression test:
+`node tests/flow-ban.test.js`.

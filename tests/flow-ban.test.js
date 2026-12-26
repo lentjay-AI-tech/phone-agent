@@ -1,0 +1,18 @@
+const fs=require('fs'),path=require('path');let pass=0,fail=0;
+const ok=(n,c)=>{c?pass++:fail++;console.log((c?'PASS ':'FAIL ')+n)};
+const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+const app=walk('app').map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const html=fs.readFileSync('app/index.html','utf8');
+ok('no labs.google route',!/labs\.google/.test(app));
+ok('no vids.google route',!/vids\.google/.test(app));
+ok('no Google Flow/Vids labels',!/Google (Flow|Vids)/.test(app));
+ok('no credits/plans ledger route',!/flowPlans|Pro plan|Flow credits|highest-credit/.test(app));
+ok('REAL_FLOW_BANNED marker',/REAL_FLOW_BANNED/.test(html));
+ok('Flow button opens Our Flow offline',/onclick="flow\(\)">▶ Our Flow \(offline\)/.test(html));
+ok('flow() routes inside agent',/async function flow\(rawArg\)[\s\S]*?routeFlowPrompt/.test(html));
+ok('typed Flow prompts intercepted',/routeFlowPrompt\(t\)/.test(html)&&/google\\s\+\)\?flow/.test(html));
+ok('open flow = studio dialog',/openFlowStudio\(\)\{creditsDlg\.showModal\(\)\}/.test(html));
+ok('flow image -> makeImage',/wantsImage\)\{await makeImage/.test(html));
+ok('flow video -> makeVideo',/await makeVideo\(raw/.test(html));
+ok('no external open() to flow/vids',!/open\([^)]*(flow|vids)/i.test(html));
+console.log(`\n${pass}/${pass+fail} PASS`);process.exit(fail?1:0);

@@ -1,12 +1,6 @@
 {
  "rules": [
-  {
-   "match": "stitch|tie",
-   "reply": "Video part loaded only: add Flow clips in order, stitch on-phone at 720p to stay under the RAM cap, or hand the sheet to Google Vids."
-  },
-  {
-   "match": "flow",
-   "reply": "Flow part loaded only: prompt copied, highest-credit plan first, paste in Flow."
-  }
+  {"match":"stitch|tie","reply":"Video part loaded only: add Our Flow clips in order, stitch on-phone at 720p inside this agent."},
+  {"match":"flow","reply":"Our Flow only: real external Flow is banned in this agent. Flow prompts render offline in FlowForge inside the agent, no credits."}
  ]
 }
