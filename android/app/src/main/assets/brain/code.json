@@ -1,0 +1,8 @@
+{
+ "rules": [
+  {
+   "match": ".*",
+   "reply": "Code part loaded only: paste the code or error and I work it locally first, cloud only if needed."
+  }
+ ]
+}

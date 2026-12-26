@@ -1,0 +1,12 @@
+{
+ "rules": [
+  {
+   "match": "stitch|tie",
+   "reply": "Video part loaded only: add Flow clips in order, stitch on-phone at 720p to stay under the RAM cap, or hand the sheet to Google Vids."
+  },
+  {
+   "match": "flow",
+   "reply": "Flow part loaded only: prompt copied, highest-credit plan first, paste in Flow."
+  }
+ ]
+}

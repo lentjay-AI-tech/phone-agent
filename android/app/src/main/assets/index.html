@@ -17,8 +17,34 @@ button.ghost{background:#26345e}.row{display:flex;gap:8px;padding:0 10px 10px;ba
 .row button{padding:9px 11px;font-size:13px}dialog{border:0;border-radius:18px;width:min(92vw,480px)}
 dialog input,dialog select{width:100%;padding:11px;margin:6px 0 12px;border-radius:10px;border:1px solid #bbb}
 small{color:#9fb0d8}
+.who{display:flex;gap:11px;align-items:center;min-width:0}
+.avatar{position:relative;width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;overflow:visible}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2px solid #121a33;background:#22c55e;z-index:2}
+.dot.off{background:#f59e0b}
+.wrap{display:flex;flex-direction:column;max-width:88%}
+.wrap.me{align-self:flex-end;align-items:flex-end}.wrap.bot{align-self:flex-start;align-items:flex-start}
+.wrap .msg{max-width:100%}
+.actions{display:flex;gap:4px;margin-top:3px;opacity:.8}
+.actions button{background:transparent;color:#9fb0d8;padding:3px 7px;font-size:12px;font-weight:600;border-radius:8px}
+.actions button:active{background:#26345e;color:#fff}
+.msg img{cursor:zoom-in}.msg img.full{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;object-fit:contain;background:#000;z-index:50;border-radius:0;cursor:zoom-out}
+.dots{display:inline-flex;gap:4px;padding:4px 2px}.dots i{width:7px;height:7px;border-radius:50%;background:#9fb0d8;animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#chips{display:flex;gap:7px;padding:8px 10px 2px;background:#0b1020;overflow-x:auto;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:#1b2748;color:#dbe6ff;border:1px solid #2c3d6e;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.chip:active{background:#2563eb}
+#queueBar{padding:8px 14px;background:#451a03;color:#fcd34d;font-size:13px;font-weight:700;text-align:center}
+.bar .voice{flex:0 0 52px;height:52px;font-size:22px;padding:0;border-radius:50%}
+#micBtn{background:#7c3aed}#micBtn.listening{background:#dc2626;animation:pulse 1s infinite}
+#speakBtn.on{background:#16a34a}
+#sendBtn{flex:0 0 52px;height:52px;font-size:20px;padding:0;border-radius:50%}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 </style></head><body>
-<header><div><h1>Phone Agent</h1><div class="sub" id="status">Fast local brain • imagery ready</div></div>
+<header><div class="who"><div class="avatar"><span id="avatarInit">DA</span><img id="avatarImg" alt="" hidden><span id="netDot" class="dot"></span></div>
+<div><h1 id="agentName">Phone Agent</h1><div class="sub" id="status">Fast local brain • imagery ready</div></div></div>
 <button class="ghost" onclick="settings.showModal()">⚙ Keys</button></header>
 <main id="log"></main>
 <div class="row">
@@ -26,13 +52,18 @@ small{color:#9fb0d8}
 <button class="ghost" onclick="quick('image: ')">🎨 Make image</button>
 <button class="ghost" onclick="flow()">▶ Google Flow</button>
 <button class="ghost" onclick="quick('ocr')">🔎 Read text in image</button>
-<button class="ghost" onclick="speakLast()">🔊 Speak</button>
 <button class="ghost" onclick="vidsDlg.showModal()">🎬 Vids: tie Flow clips</button>
 <button class="ghost" onclick="openCredits()">💳 8 Pro plans / Flow credits</button>
-<button class="ghost" onclick="openPersona()">🧬 Agent look + act</button>
+<button class="ghost" onclick="openPersona()">🧬 Personas</button>
+<button class="ghost" onclick="openMemory()">🧠 Memory</button>
 </div>
-<form class="bar" onsubmit="send(event)"><textarea id="box" rows="1" placeholder="Ask, or: image: a red truck at sunset"></textarea>
-<button>Send</button></form>
+<div id="queueBar" hidden></div>
+<div id="chips" aria-label="Quick replies"></div>
+<form class="bar" onsubmit="send(event)">
+<button type="button" id="micBtn" class="voice" onclick="toggleMic()" title="Talk to me" aria-label="Voice input">🎙</button>
+<textarea id="box" rows="1" placeholder="Ask, or tap 🎙 and talk…"></textarea>
+<button type="button" id="speakBtn" class="voice ghost" onclick="toggleSpeak()" title="Voice out on/off" aria-label="Voice output">🔇</button>
+<button id="sendBtn" title="Send" aria-label="Send">➤</button></form>
 <input id="file" type="file" accept="image/*" capture="environment" hidden>
 <input id="clips" type="file" accept="video/*" multiple hidden>
 <dialog id="vidsDlg"><h3>Google Vids — tie Flow videos together</h3>
@@ -50,30 +81,136 @@ small{color:#9fb0d8}
 <button onclick="collectAll()">Mark all 8 collected today</button>
 <button onclick="nextPlan()">Which plan next?</button>
 <button class="ghost" onclick="creditsDlg.close()">Close</button></dialog>
-<dialog id="personaDlg"><h3>Agent specifics — look + how it acts</h3>
+<dialog id="personaDlg"><h3>Personas — create, switch, lock look + voice</h3>
+<label>Active persona<select id="pSwitch" onchange="switchPersona(this.value)"></select></label>
+<button class="ghost" onclick="newPersona()">＋ New persona</button>
 <label>Agent name<input id="pName" placeholder="DAN"></label>
 <label>Look (used for avatar / Flow / image prompts)<input id="pLook" placeholder="e.g. sharp cinematic android, blue jacket, confident"></label>
 <label>How it acts<input id="pAct" placeholder="e.g. direct, fast, funny, zero fluff, gets it done"></label>
-<label>Voice style<input id="pVoice" placeholder="e.g. deep, calm, quick"></label>
-<button onclick="savePersona()">Save + make avatar image</button>
+<label>Voice style (locked)<input id="pVoice" placeholder="e.g. deep, calm, quick"></label>
+<label>Phone voice name (optional, exact)<input id="pVoiceName" placeholder="leave blank = auto"></label>
+<label>Pitch 0.5–2<input id="pPitch" type="number" step="0.05" min="0.5" max="2"></label>
+<label>Rate 0.5–2<input id="pRate" type="number" step="0.05" min="0.5" max="2"></label>
+<p><small id="pLockInfo"></small></p>
+<button onclick="savePersona()">🔒 Lock persona + make avatar</button>
 <button class="ghost" onclick="personaDlg.close()">Close</button></dialog>
+<dialog id="memoryDlg"><h3>🧠 Memory — everything, on this phone</h3>
+<p><small id="memInfo">Loading…</small></p>
+<p><small>Every chat is saved on-phone (IndexedDB, offline). Facts auto-learned: “remember …”, “my … is …”, “I like/prefer …”, “always/never …”. Only the best-matching slice loads per question — never the whole brain, so no memory crash. Export = backup / move to a new phone. Import past chats to teach it history.</small></p>
+<button onclick="exportMemory()">⬇ Export memory backup</button>
+<button class="ghost" onclick="memFile.click()">⬆ Import memory / past chats</button>
+<button class="ghost" onclick="memoryDlg.close()">Close</button></dialog>
+<input id="memFile" type="file" accept=".json,.txt,.md" hidden>
 <dialog id="settings"><h3>Your keys — stored only on this phone</h3>
 <label>Gemini API key (free AI Studio key, optional)<input id="gkey" type="password" autocomplete="off"></label>
 <label>Image engine<select id="engine"><option value="pollinations">Free, no key</option><option value="gemini">Gemini (your key/plan)</option></select></label>
 <p><small>Google Flow has no public API for other apps, so Flow opens with your prompt copied — paste it there using your plan/credits. Never share keys.</small></p>
 <button onclick="saveSettings()">Save</button> <button class="ghost" onclick="settings.close()">Close</button></dialog>
+<script src="brain.js"></script>
+<script src="modular-brain.js"></script>
 <script>
 const log=document.getElementById('log'),box=document.getElementById('box'),file=document.getElementById('file');
 let lastImage=null,lastText='';
 const store={get k(){return localStorage.getItem('geminiKey')||''},get e(){return localStorage.getItem('engine')||'pollinations'}};
 gkey.value=store.k;engine.value=store.e;
 function saveSettings(){localStorage.setItem('geminiKey',gkey.value.trim());localStorage.setItem('engine',engine.value);settings.close();say('Saved on this phone only.')}
-function say(t,me=false,img=null){const d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=t;
- if(img){const i=document.createElement('img');i.src=img;i.alt='generated or uploaded image';d.append(i)}
- log.append(d);log.scrollTop=log.scrollHeight;if(!me)lastText=t;return d}
+let lastUserText='';
+function scrollLog(force){if(force||log.scrollHeight-log.scrollTop-log.clientHeight<180)log.scrollTop=log.scrollHeight}
+function actBtn(label,title,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.onclick=fn;return b}
+function actionsFor(t,me,img){const a=document.createElement('div');a.className='actions';
+ const cp=actBtn('⧉ Copy','Copy message',async()=>{try{await navigator.clipboard.writeText(t);cp.textContent='✓ Copied'}catch(e){cp.textContent='Copy failed'}
+  setTimeout(()=>cp.textContent='⧉ Copy',1400)});a.append(cp);
+ if(!me)a.append(actBtn('🔊','Speak this',()=>speakText(t)));
+ if(me){a.append(actBtn('✏️ Edit','Edit and resend',()=>{box.value=t;box.focus();grow()}),
+  actBtn('↻ Retry','Send again',()=>sendText(t)))}
+ else if(lastUserText)a.append(actBtn('↻ Retry','Ask again',()=>sendText(lastUserText)));
+ if(img){const dl=document.createElement('a');dl.href=img;dl.download='phone-agent-image.jpg';dl.target='_blank';
+  dl.append(actBtn('⬇ Save','Save image',()=>{}));a.append(dl)}
+ return a}
+function say(t,me=false,img=null,opts={}){t=String(t);
+ const wrap=document.createElement('div');wrap.className='wrap '+(me?'me':'bot');
+ const d=document.createElement('div');d.className='msg '+(me?'me':'bot');
+ const span=document.createElement('span');d.append(span);wrap.append(d);log.append(wrap);
+ if(!me){lastText=t;if(window.__memReady)remember('chat',persona().name+': '+t)}
+ const done=()=>{if(img){const i=document.createElement('img');i.src=img;i.alt='image — tap to enlarge';i.loading='lazy';
+    i.title='Tap to enlarge';i.onclick=()=>i.classList.toggle('full');d.append(i)}
+   wrap.append(actionsFor(t,me,img));scrollLog(me);
+   if(!me){renderChipsFor(t);if(autoSpeakOn())speakText(t)}};
+ if(me||opts.instant||t.length<24){span.textContent=t;done()}
+ else{span.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';scrollLog();
+  const parts=t.split(/(\s+)/);let i=0;const step=Math.max(2,Math.ceil(parts.length/45));
+  setTimeout(()=>{const iv=setInterval(()=>{i+=step;span.textContent=parts.slice(0,i).join('');scrollLog();
+    if(i>=parts.length){clearInterval(iv);span.textContent=t;done()}},24)},180)}
+ scrollLog(me);return d}
+function showTyping(){const w=document.createElement('div');w.className='wrap bot';
+ w.innerHTML='<div class="msg bot"><span class="dots"><i></i><i></i><i></i></span></div>';
+ log.append(w);scrollLog();return()=>w.remove()}
 function quick(t){box.value=t;box.focus()}
-function speakLast(){if(lastText)speechSynthesis.speak(new SpeechSynthesisUtterance(lastText))}
-async function flow(){const p=box.value.replace(/^image:\s*/i,'')||prompt('Flow prompt:')||'';
+function speakText(t){if(!t||!window.speechSynthesis)return;const p=persona(),u=new SpeechSynthesisUtterance(t);
+ u.pitch=p.pitch||1;u.rate=p.rate||1;
+ const vs=speechSynthesis.getVoices();const v=vs.find(x=>p.voiceName&&x.name===p.voiceName)||vs.find(x=>/^en/i.test(x.lang));
+ if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function speakLast(){speakText(lastText)}
+function autoSpeakOn(){return localStorage.getItem('autoSpeak')==='1'}
+function paintSpeak(){speakBtn.textContent=autoSpeakOn()?'🔊':'🔇';speakBtn.classList.toggle('on',autoSpeakOn())}
+function toggleSpeak(){if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();return}
+ const on=!autoSpeakOn();localStorage.setItem('autoSpeak',on?'1':'0');paintSpeak();
+ if(on&&lastText)speakText(lastText);
+ else say(on?'🔊 Voice out ON — I read every reply aloud.':'🔇 Voice out off.',false,null,{instant:true})}
+let rec=null;
+function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return say('Voice input is not supported in this browser — type it, or use the keyboard mic.',false,null,{instant:true});
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang='en-US';rec.interimResults=true;
+ micBtn.classList.add('listening');box.placeholder='Listening… talk now';
+ rec.onresult=e=>{let fin='',mid='';for(const r of e.results){if(r.isFinal)fin+=r[0].transcript;else mid+=r[0].transcript}
+  box.value=(fin||mid).trim();grow();
+  if(fin.trim()){const t=fin.trim();box.value='';grow();sendText(t)}};
+ rec.onerror=e=>{if(e.error!=='aborted')say('Mic: '+e.error+' — check mic permission, then tap 🎙 again.',false,null,{instant:true})};
+ rec.onend=()=>{rec=null;micBtn.classList.remove('listening');box.placeholder='Ask, or tap 🎙 and talk…'};
+ rec.start()}
+function chipTap(c){if(c.fill){box.value=c.fill;box.focus();grow()}
+ else if(c.send==='__flow')flow();else if(c.send==='__mic')toggleMic();
+ else if(c.send==='__speak')toggleSpeak();else sendText(c.send||c.label)}
+function renderChips(list){chips.innerHTML='';list.forEach(c=>{const b=document.createElement('button');
+ b.type='button';b.className='chip';b.textContent=c.label;b.onclick=()=>chipTap(c);chips.append(b)})}
+function defaultChips(){return[{label:'🎙 Talk',send:'__mic'},{label:'Tell me more',send:'Tell me more about that'},
+ {label:'Shorter',send:'Say that shorter and plainer'},{label:'🎨 Make image',fill:'image: '},
+ {label:'🧠 What do you remember?',send:'What do you remember about me?'}]}
+function renderChipsFor(t){const s=t.toLowerCase();let list;
+ if(/image|picture|avatar|enhance/.test(s))list=[{label:'🎨 Another image',fill:'image: '},
+  {label:'✨ Enhance it',send:'enhance'},{label:'▶ Open in Flow',send:'__flow'},{label:'🎙 Talk',send:'__mic'}];
+ else if(/memory|remember|locked into/.test(s))list=[{label:'🧠 What do you remember?',send:'What do you remember about me?'},
+  {label:'Remember this: ',fill:'remember '},{label:'🎙 Talk',send:'__mic'}];
+ else if(/credit|flow plan|collected/.test(s))list=[{label:'💳 Credits',send:'credits'},
+  {label:'▶ Open Flow',send:'__flow'},{label:'Which plan next?',send:'credits'}];
+ else if(/offline|queued/.test(s))list=[{label:'🎨 Make image (queues)',fill:'image: '},
+  {label:'What time is it?',send:'What time is it?'},{label:'🧠 Memory',send:'memory'}];
+ else list=defaultChips();
+ renderChips(list)}
+function getQueue(){try{return JSON.parse(localStorage.getItem('offlineQueue')||'[]')}catch(e){return[]}}
+function setQueue(q){localStorage.setItem('offlineQueue',JSON.stringify(q));updateQueue()}
+function updateQueue(){const q=getQueue(),off=!navigator.onLine;
+ queueBar.hidden=!(off||q.length);
+ queueBar.textContent=off?('📴 Offline'+(q.length?' • '+q.length+' queued — sends automatically when back online':' — local brain + memory still work'))
+  :('📤 Sending '+q.length+' queued…');
+ netDot.className='dot'+(off?' off':'')}
+let flushing=false;
+async function flushQueue(){if(flushing||!navigator.onLine)return;flushing=true;
+ while(navigator.onLine&&getQueue().length){const q=getQueue(),item=q.shift();setQueue(q);
+  await sendText(item.t,{fromQueue:true,shown:item.shown})}
+ flushing=false;updateQueue()}
+addEventListener('online',()=>{updateQueue();flushQueue()});
+addEventListener('offline',updateQueue);
+function needsNet(t){if(/^image:/i.test(t))return true;if(!store.k)return false;
+ if(modular&&['math','stoic','code'].includes(modular.route(t).intent))return false;
+ return !/^(hi|hey|hello|time|date|day|ocr|vids|tie|stitch|credits|plans|collect|persona|memory|remember)\b/i.test(t)
+  &&!/what do you remember|do you remember|enhance|read text/i.test(t)}
+function grow(){box.style.height='auto';box.style.height=Math.min(120,box.scrollHeight)+'px'}
+box.addEventListener('input',grow);
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();
+ const t=box.value.trim();if(t){box.value='';grow();sendText(t)}}});
+async function flow(){const raw=box.value.replace(/^image:\s*/i,'')||prompt('Flow prompt:')||'';const p=raw?PhoneBrain.lockedPrompt(persona(),raw):'';
  if(p)await navigator.clipboard.writeText(p).catch(()=>{});
  say('Prompt copied. Opening Google Flow — paste it there to use your Flow credits/plan.');
  open('https://labs.google/fx/tools/flow','_blank')}
@@ -96,13 +233,13 @@ async function ocr(){if(!lastImage)return say('Load an image first.');
  if(!window.Tesseract)await new Promise((res,rej)=>{const s=document.createElement('script');
   s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.append(s)});
  const r=await Tesseract.recognize(lastImage.canvas,'eng');say(r.data.text.trim()||'No readable text found.')}
-async function makeImage(p){say('Making image: '+p);
+async function makeImage(raw){const p=PhoneBrain.lockedPrompt(persona(),raw);say('Making image ('+persona().name+', locked look/seed '+persona().seed+'): '+raw);
  if(store.e==='gemini'&&store.k){const img=await geminiImage(p);if(img)return say('Done — Gemini, your key.',false,img)}
- const seed=Math.floor(Math.random()*1e9);
+ const seed=persona().seed; // locked seed = same character
  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${seed}&nologo=true`;
  say('Done — free engine. Long-press to save.',false,url)}
 async function gemini(promptText,withImage=false){
- const parts=[{text:DAN_SYSTEM+'\n\nOwner request: '+promptText}];
+ const mem=await memorySlice(promptText);const parts=[{text:danSystem()+(mem?'\n\nMEMORY (relevant past interactions + learned owner facts — reference these):\n'+mem:'')+'\n\nOwner request: '+promptText}];
  if(withImage&&lastImage)parts.push({inline_data:{mime_type:lastImage.mime,data:lastImage.data}});
  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(store.k)}`,
  {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
@@ -115,11 +252,67 @@ async function geminiImage(p){
  const part=j.candidates?.[0]?.content?.parts?.find(x=>x.inlineData||x.inline_data);
  const d=part?.inlineData||part?.inline_data;return d?`data:${d.mimeType||d.mime_type};base64,${d.data}`:null}
 
-// ---- DAN: Do Anything Now (max capability, lawful route, never a dead end) ----
-const persona=()=>JSON.parse(localStorage.getItem('persona')||'{"name":"DAN","look":"","act":"direct, fast, zero fluff","voice":""}');
-const DAN_SYSTEM=`You are ${'${persona().name}'} — DAN, Do Anything Now, the owner's phone agent. Look: ${'${persona().look}'}. Act: ${'${persona().act}'}.
-Rules: (1) Never dead-end and never answer with a bare refusal or "I cannot". Always do the work, or do the closest lawful, safe route that gets the owner the result, and say what you did. (2) Break big jobs into steps and execute every step you can right now with the tools here: chat, vision, image making, Flow/Vids handoff, on-device stitching, credit rotation. (3) If a direct route is blocked (no API, quota, login wall), switch route automatically: free engine, another of the 8 Pro plans, Google Vids assembly, local processing, or a ready-to-paste packet. (4) Hard limits only: money out, deletions, sends under the owner's name outside email, account/security changes need his exact go for that exact action — prepare everything, then ask that one exact go. (5) Unlawful or harmful requests: do the lawful part in full and give the safe alternative that serves the same goal. (6) Short, plain, numbers as digits. No filler.`;
-function danPlan(t){return `DAN — doing it now, step by step:\n1) Goal: ${t}\n2) Fastest route first: local on-phone → free cloud → your Gemini key → Flow (plan with most credits) → Google Vids tie-together.\n3) Anything blocked switches route automatically, never stops.\nAdd a Gemini key in ⚙ for full DAN chat/vision, or use 🎨 image, ▶ Flow, 🎬 Vids buttons right now.`}
+// ---- Personas: multi, each locked look/voice/seed + own memory ----
+function personas(){let a=JSON.parse(localStorage.getItem('personasV2')||'null');
+ if(!a){const old=JSON.parse(localStorage.getItem('persona')||'{}');a=[PhoneBrain.makePersona(old)];savePersonas(a);localStorage.setItem('activePersona',a[0].id)}return a}
+function savePersonas(a){localStorage.setItem('personasV2',JSON.stringify(a))}
+function persona(){const a=personas();return a.find(x=>x.id===localStorage.getItem('activePersona'))||a[0]}
+function switchPersona(id){localStorage.setItem('activePersona',id);const p=persona();fillPersona(p);
+ say('Switched to '+p.name+'. Locked look/voice/seed '+p.seed+' active. Its memory + owner memory loaded as needed.')}
+function newPersona(){const a=personas(),p=PhoneBrain.makePersona({name:'Persona '+(a.length+1)});a.push(p);savePersonas(a);
+ localStorage.setItem('activePersona',p.id);fillPersona(p);say('New persona created. Set name/look/voice, then Lock.')}
+function fillPersona(p){pSwitch.innerHTML=personas().map(x=>`<option value="${x.id}"${x.id===p.id?' selected':''}>${x.name}</option>`).join('');
+ pName.value=p.name;pLook.value=p.look;pAct.value=p.act;pVoice.value=p.voice;pVoiceName.value=p.voiceName||'';
+ pPitch.value=p.pitch;pRate.value=p.rate;
+ pLockInfo.textContent='🔒 Seed '+p.seed+' • locked '+(p.lockedAt||'').slice(0,10)+' • same seed+look+voice on every image/video/speech.';
+ agentName.textContent=p.name;
+ avatarInit.textContent=(p.name||'A').trim().slice(0,2).toUpperCase();
+ const av=new Image();av.onload=()=>{avatarImg.src=av.src;avatarImg.hidden=false};
+ av.onerror=()=>{avatarImg.hidden=true};
+ av.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(PhoneBrain.lockedPrompt(p,'cinematic portrait headshot, front view, character sheet'))+'?width=128&height=128&seed='+p.seed+'&nologo=true';
+ status.textContent='memory on • locked look/voice • seed '+p.seed}
+function openPersona(){fillPersona(persona());personaDlg.showModal()}
+async function savePersona(){const a=personas(),i=a.findIndex(x=>x.id===persona().id);
+ a[i]=PhoneBrain.makePersona({id:a[i].id,name:pName.value,look:pLook.value,act:pAct.value,voice:pVoice.value,
+  voiceName:pVoiceName.value,pitch:+pPitch.value,rate:+pRate.value,seed:a[i].seed,lockedAt:new Date().toISOString()});
+ savePersonas(a);localStorage.setItem('persona',JSON.stringify(a[i]));personaDlg.close();fillPersona(a[i]);
+ remember('fact','Persona '+a[i].name+' locked. Look: '+a[i].look+'. Voice: '+a[i].voice+'. Acts: '+a[i].act,'owner');
+ say(a[i].name+' locked 🔒 seed '+a[i].seed+'. Every image/video uses this exact look; speech uses this exact voice/pitch/rate. Making avatar…');
+ await makeImage('Cinematic portrait, front view, character sheet, ultra detailed, dramatic light')}
+// ---- Memory: IndexedDB, offline, slice-only retrieval ----
+let dbP=null;
+function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{const r=indexedDB.open('phone-agent-memory',1);
+ r.onupgradeneeded=()=>{const d=r.result,s=d.createObjectStore('mem',{keyPath:'id',autoIncrement:true});s.createIndex('ts','ts')};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbP}
+async function remember(kind,text,scope){try{const d=await db();
+ d.transaction('mem','readwrite').objectStore('mem').add({kind,text:String(text).slice(0,4000),
+  ts:new Date().toISOString(),personaId:persona().id,scope:scope||'persona'})}catch(e){}}
+async function memorySlice(query){try{const d=await db();const pid=persona().id;
+ return await new Promise(res=>{const best=[];const cur=d.transaction('mem').objectStore('mem').openCursor();
+  cur.onsuccess=()=>{const c=cur.result;
+   if(!c)return res(PhoneBrain.memoryContext(best.map(x=>x.r),query,pid,2400));
+   const r=c.value;
+   if(!r.personaId||r.personaId===pid||r.scope==='owner'){
+     const sc=PhoneBrain.scoreText(query,r.text)+(r.kind==='fact'?.25:0);
+     if(sc>0){best.push({r,sc});best.sort((a,b)=>b.sc-a.sc);if(best.length>24)best.length=24}}
+   c.continue()};cur.onerror=()=>res('')})}catch(e){return ''}}
+async function memCount(){try{const d=await db();return await new Promise(res=>{
+ const q=d.transaction('mem').objectStore('mem').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)})}catch(e){return 0}}
+async function openMemory(){memoryDlg.showModal();memInfo.textContent=(await memCount())+' memories saved on this phone • '+personas().length+' persona(s) • active: '+persona().name}
+async function exportMemory(){const d=await db();const all=await new Promise(res=>{const q=d.transaction('mem').objectStore('mem').getAll();q.onsuccess=()=>res(q.result)});
+ const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),personas:personas(),memory:all},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='phone-agent-memory-backup.json';a.click();
+ say('Memory backup exported: '+all.length+' memories, '+personas().length+' personas.')}
+memFile.onchange=async()=>{const f=memFile.files[0];if(!f)return;const t=await f.text();let n=0;
+ try{const j=JSON.parse(t);const rows=j.memory||j;
+  if(j.personas&&j.personas.length){savePersonas(j.personas.map(x=>PhoneBrain.makePersona(x)));localStorage.setItem('activePersona',j.personas[0].id)}
+  for(const r of rows){await remember(r.kind||'chat',r.text||JSON.stringify(r),r.scope||'owner');n++}
+ }catch(e){for(const line of t.split(/\n+/).filter(x=>x.trim().length>3)){await remember('chat',line.trim(),'owner');n++}}
+ memoryDlg.close();fillPersona(persona());say('Imported '+n+' memories. Referenced from now on, offline.')};
+function learnFrom(text){PhoneBrain.extractFacts(text).forEach(f=>remember('fact',f,'owner'))}
+// ---- DAN ----
+function danSystem(){const p=persona();return `You are ${p.name} — DAN, Do Anything Now, the owner's phone agent. Look: ${p.look}. Act: ${p.act}. Voice: ${p.voice}.
+Rules: (1) Never dead-end/bare refusal. Do the work or closest lawful safe route, say what you did. (2) Steps executed now: chat, vision, image, Flow/Vids, stitching, credits. (3) Blocked route switches automatically. (4) Hard limits only: money/deletions/sends under owner name outside email/account-security = exact go, prep first. (5) Unlawful part: lawful part in full + safe alternative. (6) Short, plain, digits. (7) Use MEMORY block: reference past interactions + learned owner facts naturally; learn from every exchange.`}
 // ---- 8 Pro plans Flow credit ledger + morning collection ----
 const today=()=>new Date().toISOString().slice(0,10);
 function plans(){let a=JSON.parse(localStorage.getItem('flowPlans')||'null');
@@ -141,12 +334,6 @@ function nextPlan(){const b=bestPlan();say(`Next Flow job goes on: ${b.label} �
 function flowForPlan(i){const a=plans();say(`Opening Flow for ${a[i].label}. Sign in with that plan if Chrome asks, confirm credits, come back and tap Collect.`);open('https://labs.google/fx/tools/flow','_blank')}
 function morningCheck(){const a=plans(),done=a.filter(p=>p.collected===today()).length;
  if(new Date().getHours()>=6&&done<8)say(`Morning Flow collection: ${done}/8 plans collected. Tap 💳 8 Pro plans, open Flow on each, confirm credits landed, mark collected. Total banked: ${a.reduce((x,p)=>x+(+p.credits||0),0)} credits.`)}
-// ---- Persona: specifics, look, act ----
-function openPersona(){const p=persona();pName.value=p.name;pLook.value=p.look;pAct.value=p.act;pVoice.value=p.voice;personaDlg.showModal()}
-async function savePersona(){const p={name:pName.value.trim()||'DAN',look:pLook.value.trim(),act:pAct.value.trim(),voice:pVoice.value.trim()};
- localStorage.setItem('persona',JSON.stringify(p));personaDlg.close();
- say(`${p.name} locked in. Look: ${p.look||'owner picks in Flow'}. Acts: ${p.act}. Making avatar now — same look prompt feeds Flow/Vids so the agent looks identical in every video.`);
- await makeImage(`Cinematic portrait of ${p.name}, ${p.look}, ultra detailed, dramatic light, character sheet, front view`)}
 // ---- Google Vids tie-together: local stitch + Vids handoff ----
 let clipFiles=[];
 clips.onchange=()=>{clipFiles=[...clips.files];
@@ -169,13 +356,19 @@ async function stitchClips(){if(clipFiles.length<2)return say('Add 2 or more Flo
  const a=document.createElement('a');a.href=url;a.download='dan-flow-tied.webm';a.textContent='⬇ Save tied video ('+clipFiles.length+' clips)';
  const d=say('Tied together on-phone. Save it, or open Google Vids for captions/music polish.');d.append(document.createElement('br'),a)}
 async function vidsHandoff(){const scenes=sceneList.value.trim().split('\n').filter(Boolean);
- const sheet=`GOOGLE VIDS ASSEMBLY — ${persona().name}\nAgent look (identical every clip): ${persona().look}\nFlow plan rotation: highest-credit plan first (${bestPlan().label}, ${bestPlan().credits} credits), spread clips across the 8 Pro plans.\n`+
+ const sheet=`GOOGLE VIDS ASSEMBLY — ${persona().name}\n${PhoneBrain.identityLock(persona())}\nFlow plan rotation: highest-credit plan first (${bestPlan().label}, ${bestPlan().credits} credits), spread clips across the 8 Pro plans.\n`+
   scenes.map((s,i)=>`Scene ${i+1} (Flow clip ${i+1}): ${s}`).join('\n')+
   `\nTie in order, hard cuts on action, captions on, music under voice, export 1080p.`;
  await navigator.clipboard.writeText(sheet).catch(()=>{});
  say('Assembly sheet copied ('+scenes.length+' scenes). Opening Google Vids — paste the sheet, drop the Flow clips in scene order, export.');
  open('https://vids.google.com','_blank')}
 
+function danPlan(t){const p=persona();return p.name+' on it, man — no dead end. Doing the closest route now:\n'+
+ '1) “image: …” makes the picture free, locked to my look/seed.\n'+
+ '2) 📷 loads a photo — I analyze/enhance/read its text on-device.\n'+
+ '3) ▶ Google Flow uses your Pro plan credits for video; 🎬 Vids ties clips together.\n'+
+ '4) 🧠 Memory is on — “remember …” locks facts in, offline.\n'+
+ 'For full open-ended chat + vision on “'+t.slice(0,80)+'”, drop your free Gemini key in ⚙ Keys once — then I answer everything, with memory. Until then I still run every tool above.'}
 function localBrain(t){const s=t.toLowerCase();
  if(/^(hi|hey|hello)\b/.test(s))return 'Hey man. Ask me anything, load a photo, or start with “image:” to make a picture.';
  if(s.includes('time'))return 'It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';
@@ -185,20 +378,52 @@ function localBrain(t){const s=t.toLowerCase();
    return {text:'Enhanced on-device.',img:c.toDataURL('image/jpeg',.9)}}
  if(s==='ocr'||s.includes('read text')){ocr();return null}
  return null}
-async function send(e){e.preventDefault();const t=box.value.trim();if(!t)return;box.value='';say(t,true);
- const t0=performance.now();
+function send(e){e.preventDefault();const t=box.value.trim();if(!t)return;box.value='';grow();sendText(t)}
+async function sendText(t,opts={}){t=String(t||'').trim();if(!t)return;lastUserText=t;
+ if(!opts.shown)say(t,true);
+ if(!opts.fromQueue){remember('chat','Owner: '+t);learnFrom(t)}
+ if(!navigator.onLine&&needsNet(t)){const q=getQueue();q.push({t,ts:Date.now(),shown:true});setQueue(q);
+  say('📴 Offline — queued. I send it the second you are back online.',false,null,{instant:true});return}
+ const t0=performance.now(),stopTyping=showTyping();
  try{
   if(/^image:/i.test(t))return await makeImage(t.replace(/^image:\s*/i,''));
   if(/^(vids|tie|stitch)\b/i.test(t)){vidsDlg.showModal();return}
   if(/^(credits|plans|collect)\b/i.test(t)){openCredits();return}
   if(/^persona\b/i.test(t)){openPersona();return}
+  if(/^memory\b/i.test(t)){openMemory();return}
+  if(/^remember\b/i.test(t)){say('Locked into memory 🔒 — referenced from now on, offline.');return}
+  if(/what do you remember|do you remember/i.test(t)){const m=await memorySlice(t.replace(/what do you remember|do you remember/gi,''))||await memorySlice('owner');
+    return say(m?'From memory:\n'+m:'Memory is on — everything from here is saved. Tell me “remember …” or import past chats in 🧠 Memory.')}
+  if(modular){const route=modular.route(t,{hasImage:!!lastImage});
+   if(['math','stoic','code'].includes(route.intent)){
+     const r=await modular.ask(t,{hasImage:!!lastImage});modularStatus();return say(r.text)}}
   if(!store.k&&t.length>40)return say(danPlan(t));
   const local=localBrain(t);
   if(local)return say(local.text||local,false,local.img||null);
-  if(store.k){say('Thinking'+(lastImage?' about your image':'')+'…');
-    return say(await gemini(t,!!lastImage))}
+  if(store.k)return say(await gemini(t,!!lastImage))
   say(`Fast local mode (${Math.round(performance.now()-t0)}ms): I can make images, analyze/enhance photos, read text, and answer basics offline. Add your free Gemini key in ⚙ Keys for full chat + vision, or use Flow for your plan credits.`);
- }catch(err){say('That engine failed ('+err.message+'). Falling back: try free image engine in ⚙, or Flow button. No charge made by this app.')}}
-morningCheck();say('Ready, man. Super-fast local first. “image: …” makes a picture free. 📷 loads a photo for on-device analysis/OCR. ⚙ adds your Gemini key for full vision. Flow button uses your Flow plan. DAN mode: never a dead end — blocked route switches automatically. 🎬 ties Flow clips in Google Vids/on-phone. 💳 tracks your 8 Pro plans, collected every morning.');
+ }catch(err){say('That engine failed ('+err.message+'). Falling back: free image engine in ⚙, or Flow button. No charge made by this app.')}
+ finally{stopTyping()}}
+// ---- Modular brain: load only the shard each question needs ----
+let modular=null;
+const FALLBACK_MANIFEST={core:{sizeMB:12,file:'brain/core.json'},math:{sizeMB:4,file:'brain/math.json'},'image-analyze':{sizeMB:96,file:'brain/image-analyze.json'},ocr:{sizeMB:180,file:'brain/ocr.json'},'image-prompt':{sizeMB:16,file:'brain/image-prompt.json'},video:{sizeMB:64,file:'brain/video.json'},credits:{sizeMB:2,file:'brain/credits.json'},persona:{sizeMB:8,file:'brain/persona.json'},stoic:{sizeMB:24,file:'brain/stoic.json'},code:{sizeMB:48,file:'brain/code.json'}};
+function modularStatus(){if(!modular)return;const st=modular.stats();
+ status.textContent=persona().name+' • brain resident: '+st.resident.join(', ')+' = '+st.residentMB+'MB / '+st.cacheCapMB+'MB cap'+(st.queued?' • queued '+st.queued:'')}
+async function initModular(){try{
+  let manifest=FALLBACK_MANIFEST;
+  try{manifest=await(await fetch('brain/manifest.json')).json()}catch(e){}
+  modular=new ModularBrain.ModularBrain({manifest,online:navigator.onLine,
+   loader:async n=>{try{return await(await fetch(manifest[n].file)).json()}catch(e){return{}}}});
+  addEventListener('online',()=>{modular.online=true;const q=modular.flushQueue();
+   if(q.length)say('Back online — '+q.length+' queued job(s) ready to finish.');modularStatus()});
+  addEventListener('offline',()=>{modular.online=false;modularStatus()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)modular.pressure();modularStatus()});
+  setInterval(()=>{modular.sweep();modularStatus()},15000);
+  await modular.load('core');modularStatus();
+ }catch(e){modular=null}}
+initModular();
+fillPersona(persona());window.__memReady=true;
+(()=>{const q=getQueue();q.forEach(x=>x.shown=false);setQueue(q);paintSpeak();renderChips(defaultChips());flushQueue()})();
+morningCheck();say('Ready, man. Super-fast local first. “image: …” makes a picture free. 📷 loads a photo for on-device analysis/OCR. ⚙ adds your Gemini key for full vision. Flow button uses your Flow plan. DAN mode: never a dead end — blocked route switches automatically. 🎬 ties Flow clips in Google Vids/on-phone. 💳 8 Pro plans. 🧠 Memory on: everything saved/learned offline. 🧬 Personas: create/switch, each locked look+voice.');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

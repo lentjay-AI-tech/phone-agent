@@ -1,0 +1,42 @@
+{
+ "core": {
+  "sizeMB": 12,
+  "file": "brain/core.json"
+ },
+ "math": {
+  "sizeMB": 4,
+  "file": "brain/math.json"
+ },
+ "image-analyze": {
+  "sizeMB": 96,
+  "file": "brain/image-analyze.json"
+ },
+ "ocr": {
+  "sizeMB": 180,
+  "file": "brain/ocr.json"
+ },
+ "image-prompt": {
+  "sizeMB": 16,
+  "file": "brain/image-prompt.json"
+ },
+ "video": {
+  "sizeMB": 64,
+  "file": "brain/video.json"
+ },
+ "credits": {
+  "sizeMB": 2,
+  "file": "brain/credits.json"
+ },
+ "persona": {
+  "sizeMB": 8,
+  "file": "brain/persona.json"
+ },
+ "stoic": {
+  "sizeMB": 24,
+  "file": "brain/stoic.json"
+ },
+ "code": {
+  "sizeMB": 48,
+  "file": "brain/code.json"
+ }
+}

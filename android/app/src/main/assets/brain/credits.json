@@ -1,0 +1,8 @@
+{
+ "rules": [
+  {
+   "match": ".*",
+   "reply": "Credits part loaded only: 8 Pro plans, collect every morning, next job goes on the highest-credit plan."
+  }
+ ]
+}

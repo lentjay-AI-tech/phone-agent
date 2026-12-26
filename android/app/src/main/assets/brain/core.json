@@ -1,0 +1,5 @@
+{
+ "greeting": "Hey man. Offline brain ready \u2014 I only load the part I need.",
+ "fallback": "On it \u2014 local part loaded, full answer routes to your plan when online.",
+ "rules": []
+}

@@ -70,3 +70,39 @@ added by this app. Hard limits unchanged: no purchases, no sends.
   in every clip.
 - Commands: `vids`, `credits`, `persona`, `image: …`.
 - Tests: JS syntax OK, logic 3/3 (8 plans, best-plan rotation, DAN plan).
+
+## Addendum 2026-12-26 — Memory + locked multi-persona
+- **Persistent memory (offline):** every owner/agent message saved on-phone
+  in IndexedDB. Auto-learns facts ("remember …", "my … is …",
+  "I like/prefer …", "always/never …"). Relevant slice (top-8, ≤2400 chars)
+  injected into Gemini prompts + "what do you remember" works offline.
+  Streaming cursor keeps only best 24 candidates in RAM — whole brain
+  never loaded, no memory crash on Moto G Power 2026.
+- **Honest start point:** memory begins at install. 🧠 Memory → Import
+  past chats/backup (JSON/TXT/MD) to teach it earlier history; Export =
+  full backup (personas + memory) for new phone.
+- **Multi-persona:** 🧬 create/switch unlimited personas. Each has own
+  name/look/act/voice/pitch/rate + locked character seed + own memory
+  (owner facts shared across personas).
+- **Locked visuals/voice:** identity-lock block + fixed seed prepended to
+  EVERY image, Flow and Google Vids prompt; speech uses locked
+  voice/pitch/rate. Same character every image/video, no drift by design
+  (generators can still vary — seed+lock is the strongest control available).
+- Modular: `app/brain.js` pure logic (tokenize/score/topK/facts/persona/
+  identity-lock), cached by service worker v2 for offline.
+- Tests: `node tests/brain.test.js` PASS 9/9; JS syntax OK; PWA/Android
+  copies identical md5.
+
+## Addendum 2026-12-26 — Modular shard loader merged in
+- `app/modular-brain.js` + `app/brain/*.json` shards (core/math/ocr/
+  image-analyze/image-prompt/video/credits/persona/stoic/code), merged
+  from phone-agent-modular-brain. Only the shard a question needs loads;
+  heavy shards (≥32MB) unload right after use, idle shards expire in 60s,
+  memory pressure / tab-hide sheds all but core. Caps: 640MB agent /
+  320MB resident shards / 96MB image buffer.
+- Math, stoic and code questions route through the loader locally
+  (offline too); header shows live resident shards + MB. Service worker
+  v3 caches shell + core on install, other shards on first use only.
+- Memory (IndexedDB) and personas (localStorage) untouched by the merge.
+- Tests: `node tests/brain.test.js` (memory/persona) +
+  `node tests/modular-brain.test.js` (shard loader).

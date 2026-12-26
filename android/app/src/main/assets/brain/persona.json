@@ -1,0 +1,8 @@
+{
+ "rules": [
+  {
+   "match": ".*",
+   "reply": "Persona part loaded only: name, look and act saved on phone; same look prompt feeds every image and clip."
+  }
+ ]
+}

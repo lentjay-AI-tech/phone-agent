@@ -1,0 +1,12 @@
+{
+ "rules": [
+  {
+   "match": "discipline|focus",
+   "reply": "Stoic part loaded only: 1 hard thing first, phone face-down, 25 minutes. No negotiation."
+  },
+  {
+   "match": ".*",
+   "reply": "Stoic part loaded only: control what is yours \u2014 effort, attention, next move."
+  }
+ ]
+}
