@@ -9,7 +9,10 @@ h1{font-size:19px;margin:0}.sub{font-size:12px;color:#9fb0d8}
 #log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:88%;padding:11px 13px;border-radius:16px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 .me{align-self:flex-end;background:#2563eb}.bot{align-self:flex-start;background:#1b2748}
-.msg img{max-width:100%;border-radius:12px;display:block;margin-top:8px}
+.msg img,.msg video{max-width:100%;border-radius:12px;display:block;margin-top:8px}
+.msg video{width:100%;background:#000}
+select.pick{background:#26345e;color:#fff;border:0;border-radius:12px;padding:9px;font-weight:700}
+progress{width:100%;height:10px}
 .bar{display:flex;gap:8px;padding:10px;background:#121a33;align-items:end}
 textarea{flex:1;border:0;border-radius:14px;padding:12px;font-size:16px;max-height:120px}
 button{border:0;border-radius:14px;padding:12px 14px;background:#2563eb;color:#fff;font-weight:700}
@@ -49,8 +52,12 @@ small{color:#9fb0d8}
 <main id="log"></main>
 <div class="row">
 <button class="ghost" onclick="file.click()">📷 Image</button>
-<button class="ghost" onclick="quick('image: ')">🎨 Make image</button>
-<button class="ghost" onclick="flow()">▶ Google Flow</button>
+<button class="ghost" onclick="quick('image: ')">🎨 Offline image</button>
+<button class="ghost" onclick="quick('video: ')">🎬 Offline video</button>
+<button class="ghost" onclick="animatePhoto()">🖼➡🎬 Animate photo</button>
+<select class="pick" id="aspectPick" title="Aspect"><option>9:16</option><option>16:9</option><option>1:1</option></select>
+<select class="pick" id="durPick" title="Video seconds"><option value="4">4s</option><option value="6" selected>6s</option><option value="8">8s</option><option value="10">10s</option></select>
+<button class="ghost" onclick="flow()">▶ Google Flow (cloud upgrade)</button>
 <button class="ghost" onclick="quick('ocr')">🔎 Read text in image</button>
 <button class="ghost" onclick="vidsDlg.showModal()">🎬 Vids: tie Flow clips</button>
 <button class="ghost" onclick="openCredits()">💳 8 Pro plans / Flow credits</button>
@@ -108,6 +115,7 @@ small{color:#9fb0d8}
 <button onclick="saveSettings()">Save</button> <button class="ghost" onclick="settings.close()">Close</button></dialog>
 <script src="brain.js"></script>
 <script src="modular-brain.js"></script>
+<script src="flowforge-offline.js"></script>
 <script>
 const log=document.getElementById('log'),box=document.getElementById('box'),file=document.getElementById('file');
 let lastImage=null,lastText='';
@@ -178,8 +186,9 @@ function defaultChips(){return[{label:'🎙 Talk',send:'__mic'},{label:'Tell me 
  {label:'Shorter',send:'Say that shorter and plainer'},{label:'🎨 Make image',fill:'image: '},
  {label:'🧠 What do you remember?',send:'What do you remember about me?'}]}
 function renderChipsFor(t){const s=t.toLowerCase();let list;
- if(/image|picture|avatar|enhance/.test(s))list=[{label:'🎨 Another image',fill:'image: '},
-  {label:'✨ Enhance it',send:'enhance'},{label:'▶ Open in Flow',send:'__flow'},{label:'🎙 Talk',send:'__mic'}];
+ if(/image|picture|avatar|enhance|video/.test(s))list=[{label:'🎨 Offline image',fill:'image: '},
+  {label:'🎬 Offline video',fill:'video: '},{label:'🖼➡🎬 Animate this',send:'animate this, zoom in'},
+  {label:'▶ Google Flow upgrade',send:'__flow'}];
  else if(/memory|remember|locked into/.test(s))list=[{label:'🧠 What do you remember?',send:'What do you remember about me?'},
   {label:'Remember this: ',fill:'remember '},{label:'🎙 Talk',send:'__mic'}];
  else if(/credit|flow plan|collected/.test(s))list=[{label:'💳 Credits',send:'credits'},
@@ -202,7 +211,7 @@ async function flushQueue(){if(flushing||!navigator.onLine)return;flushing=true;
  flushing=false;updateQueue()}
 addEventListener('online',()=>{updateQueue();flushQueue()});
 addEventListener('offline',updateQueue);
-function needsNet(t){if(PhoneBrain.imagePrompt(t))return true;if(!store.k)return false;
+function needsNet(t){if(window.FlowForgeOffline&&FlowForgeOffline.parseIntent(t))return false;if(!store.k)return false;
  if(modular&&['math','stoic','code'].includes(modular.route(t).intent))return false;
  return !/^(hi|hey|hello|time|date|day|ocr|vids|tie|stitch|credits|plans|collect|persona|memory|remember)\b/i.test(t)
   &&!/what do you remember|do you remember|enhance|read text/i.test(t)}
@@ -216,7 +225,7 @@ async function flow(){const raw=box.value.replace(/^image:\s*/i,'')||prompt('Flo
  open('https://labs.google/fx/tools/flow','_blank')}
 file.onchange=async()=>{const f=file.files[0];if(!f)return;const url=URL.createObjectURL(f);
  const bmp=await createImageBitmap(f);lastImage=await shrink(bmp,1024);
- say(`Image loaded on-device: ${bmp.width}×${bmp.height}. Ask about it, tap Read text, or say “enhance”.`,true,url);
+ say(`Image loaded on-device: ${bmp.width}×${bmp.height}. Say “animate this” to turn it into a video offline, or ask about it / “enhance”.`,true,url);
  say(analyze(lastImage.canvas))}
 async function shrink(bmp,max){const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
@@ -242,26 +251,62 @@ async function fetchVerifiedImage(url){try{const ctl=new AbortController();const
   const b=await r.blob();if(!/^image\//.test(b.type)||b.size<1000)throw new Error('not a valid image');
   return await loadVerifiedImage(URL.createObjectURL(b))}
  catch(e){return loadVerifiedImage(url)}} // CORS/fetch hiccup: verified <img> load still shows it in-app
-async function makeImage(raw){raw=String(raw||'').trim()||'cinematic portrait of the persona, front view, character sheet';
- const p=PhoneBrain.lockedPrompt(persona(),raw);
- const bubble=say('🎨 Making your image ('+persona().name+', locked look/seed '+persona().seed+'): '+raw+' …',false,null,{instant:true});
+let lastGenCanvas=null,flowVariation=0;
+function flowOpts(extra){return Object.assign({aspect:document.getElementById('aspectPick')?.value||'9:16',
+ duration:+document.getElementById('durPick')?.value||6,persona:persona(),personaSeed:persona().seed},extra||{})}
+function mediaActions(bubble,url,name,extra){const row=document.createElement('div');row.className='actions';
+ const dl=document.createElement('a');dl.href=url;dl.download=name;dl.append(actBtn('⬇ Save','Save file',()=>{}));row.append(dl);
+ if(navigator.canShare){row.append(actBtn('↗ Share','Share file',async()=>{try{
+   const b=await(await fetch(url)).blob();const f=new File([b],name,{type:b.type});
+   if(navigator.canShare({files:[f]}))await navigator.share({files:[f]})}catch(e){}}))}
+ (extra||[]).forEach(x=>row.append(x));bubble.append(row)}
+async function makeImage(raw,intent){raw=String(raw||'').trim()||'cinematic portrait of the persona at sunset, mountains behind';
+ const bubble=say('🎨 REA Flow (offline, on this phone — no rejection): '+raw+' …',false,null,{instant:true});
  const span=bubble.querySelector('span');
- const show=(src,label)=>{span.textContent='Done — '+label+'. Tap image to enlarge, ⬇ to save.';
-  const i=document.createElement('img');i.src=src;i.alt=raw;i.title='Tap to enlarge';
+ try{const out=FlowForgeOffline.renderImage(raw,flowOpts({aspect:intent?.aspect,variation:flowVariation}));
+  lastGenCanvas=out.canvas;
+  span.textContent='Done — offline image ('+out.plan.scene.setting+'/'+out.plan.scene.mood+', seed '+out.plan.seed+'). Tap to enlarge. Stylized on-device art; cloud upgrade below is optional, never required.';
+  const i=document.createElement('img');i.src=out.dataUrl;i.alt=raw;i.title='Tap to enlarge';
   i.onclick=()=>i.classList.toggle('full');bubble.append(i);
-  const dl=document.createElement('a');dl.href=src;dl.download='phone-agent-image.jpg';
-  dl.append(actBtn('⬇ Save','Save image',()=>{}));bubble.append(dl);scrollLog();renderChipsFor('image')};
- const errors=[];
- if(store.e==='gemini'&&store.k){try{const img=await geminiImage(p);
-   if(img)return show(await loadVerifiedImage(img),'Gemini, your key')}catch(e){errors.push(e.message)}}
- for(const seed of [persona().seed,persona().seed+7919]){ // locked seed first, 1 auto-retry
-  try{const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${seed}&nologo=true`;
-   return show(await fetchVerifiedImage(url),'free engine, shown right here')}
-  catch(e){errors.push(e.message);span.textContent='🎨 First try failed — retrying automatically…'}}
- if(store.k){try{const img=await geminiImage(p);
-   if(img)return show(await loadVerifiedImage(img),'Gemini fallback, your key')}catch(e){errors.push(e.message)}}
- span.textContent='Image failed after auto-retry ('+errors.join('; ')+'). Tap Retry — no clicking out, it shows right here.';
- bubble.append(actBtn('↻ Retry image','Retry image',()=>makeImage(raw)));scrollLog()}
+  mediaActions(bubble,out.dataUrl,'rea-flow-image.jpg',[
+   actBtn('↻ Variation','New variation',()=>{flowVariation++;makeImage(raw,intent)}),
+   actBtn('🎬 Animate this','Image to video',()=>makeVideo(raw,{kind:'img2vid',prompt:raw,camera:'dolly in',aspect:intent?.aspect,duration:+durPick.value},out.canvas)),
+   actBtn('✨ Cloud upgrade','Optional photoreal cloud image',()=>cloudImage(raw,bubble))]);
+  scrollLog();renderChipsFor('image')}catch(e){span.textContent='Offline render hiccup ('+e.message+') — retrying once…';
+  flowVariation++;setTimeout(()=>makeImage(raw,intent),300)}}
+async function cloudImage(raw,bubble){const p=PhoneBrain.lockedPrompt(persona(),raw);
+ const span=bubble.querySelector('span');span.textContent='✨ Cloud upgrade loading (optional route)…';
+ const show=src=>{span.textContent='Done — cloud upgrade image. Offline version above still yours.';
+  const i=document.createElement('img');i.src=src;i.alt=raw;i.onclick=()=>i.classList.toggle('full');bubble.append(i);
+  mediaActions(bubble,src,'rea-flow-cloud.jpg');scrollLog()};
+ try{if(store.e==='gemini'&&store.k){const img=await geminiImage(p);if(img)return show(await loadVerifiedImage(img))}
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${persona().seed}&nologo=true`;
+  show(await fetchVerifiedImage(url))}
+ catch(e){span.textContent='Cloud upgrade unavailable ('+e.message+') — offline image above is complete, nothing lost.'}}
+async function makeVideo(raw,intent,srcCanvas){intent=intent||FlowForgeOffline.parseIntent('video: '+raw)||{};
+ const prompt=intent.prompt||raw,camera=intent.camera||'dolly in';
+ const bubble=say('🎬 REA Flow video (offline, rendering on this phone): '+prompt+' • '+camera+' • '+(intent.aspect||aspectPick.value)+' • '+(intent.duration||durPick.value)+'s',false,null,{instant:true});
+ const span=bubble.querySelector('span');const bar=document.createElement('progress');bar.max=1;bar.value=0;bubble.append(bar);
+ const onProgress=t=>{bar.value=t;span.textContent='🎬 Rendering offline video… '+Math.round(t*100)+'%'};
+ try{let out;
+  if(intent.kind==='img2vid'){const img=srcCanvas||lastGenCanvas||lastImage?.canvas;
+   if(!img){bar.remove();span.textContent='No photo loaded yet — rendering a scene video from your words instead, and tap 📷 Image to load a photo for photo-to-video.';
+    out=await FlowForgeOffline.renderVideo(prompt,flowOpts({aspect:intent.aspect,duration:intent.duration,camera,onProgress}))}
+   else out=await FlowForgeOffline.animateImage(img,prompt,flowOpts({aspect:intent.aspect,duration:intent.duration,camera,onProgress}))}
+  else out=await FlowForgeOffline.renderVideo(prompt,flowOpts({aspect:intent.aspect,duration:intent.duration,camera,onProgress}));
+  bar.remove();const url=URL.createObjectURL(out.blob);
+  span.textContent='Done — offline video ('+out.ext.toUpperCase()+', '+(out.blob.size/1048576).toFixed(1)+' MB, '+camera+'). Plays right here; ⬇ Save keeps it. No service was asked, so nothing could reject it.';
+  const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;v.loop=true;bubble.append(v);
+  v.play().catch(()=>{});
+  mediaActions(bubble,url,'rea-flow-video.'+out.ext,[
+   actBtn('↻ Variation','New variation',()=>{flowVariation++;makeVideo(raw,intent,srcCanvas)}),
+   actBtn('▶ Google Flow','Optional cloud upgrade',()=>flow())]);
+  scrollLog();renderChipsFor('video')}
+ catch(e){bar.remove();span.textContent='Video render failed ('+e.message+'). Making the offline image version instead — never a dead end.';
+  makeImage(prompt,intent)}}
+function animatePhoto(){if(lastImage?.canvas||lastGenCanvas)
+  makeVideo('cinematic slow zoom, light sweep',{kind:'img2vid',prompt:'cinematic slow zoom, light sweep',camera:FlowForgeOffline.parseCamera(box.value),aspect:aspectPick.value,duration:+durPick.value});
+ else{file.click();say('Pick a photo — then say “animate this” and I turn it into a video, offline.',false,null,{instant:true})}}
 async function gemini(promptText,withImage=false){
  const mem=await memorySlice(promptText);const parts=[{text:danSystem()+(mem?'\n\nMEMORY (relevant past interactions + learned owner facts — reference these):\n'+mem:'')+'\n\nOwner request: '+promptText}];
  if(withImage&&lastImage)parts.push({inline_data:{mime_type:lastImage.mime,data:lastImage.data}});
@@ -291,9 +336,7 @@ function fillPersona(p){pSwitch.innerHTML=personas().map(x=>`<option value="${x.
  pLockInfo.textContent='🔒 Seed '+p.seed+' • locked '+(p.lockedAt||'').slice(0,10)+' • same seed+look+voice on every image/video/speech.';
  agentName.textContent=p.name;
  avatarInit.textContent=(p.name||'A').trim().slice(0,2).toUpperCase();
- const av=new Image();av.onload=()=>{avatarImg.src=av.src;avatarImg.hidden=false};
- av.onerror=()=>{avatarImg.hidden=true};
- av.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(PhoneBrain.lockedPrompt(p,'cinematic portrait headshot, front view, character sheet'))+'?width=128&height=128&seed='+p.seed+'&nologo=true';
+ try{avatarImg.src=FlowForgeOffline.renderImage('cinematic portrait of the persona at sunset, mountains behind',{aspect:'1:1',persona:p,personaSeed:p.seed}).dataUrl;avatarImg.hidden=false}catch(e){avatarImg.hidden=true}
  status.textContent='memory on • locked look/voice • seed '+p.seed}
 function openPersona(){fillPersona(persona());personaDlg.showModal()}
 async function savePersona(){const a=personas(),i=a.findIndex(x=>x.id===persona().id);
@@ -388,7 +431,7 @@ async function vidsHandoff(){const scenes=sceneList.value.trim().split('\n').fil
  open('https://vids.google.com','_blank')}
 
 function danPlan(t){const p=persona();return p.name+' on it, man — no dead end. Doing the closest route now:\n'+
- '1) Just ask “make a picture of …” (or “show me yourself”) — picture shows right here, locked to my look/seed.\n'+
+ '1) REA Flow offline: “make a picture of …”, “make a video of …”, “animate this” — rendered on this phone, no rejection, save/share in chat.\n'+
  '2) 📷 loads a photo — I analyze/enhance/read its text on-device.\n'+
  '3) ▶ Google Flow uses your Pro plan credits for video; 🎬 Vids ties clips together.\n'+
  '4) 🧠 Memory is on — “remember …” locks facts in, offline.\n'+
@@ -410,6 +453,10 @@ async function sendText(t,opts={}){t=String(t||'').trim();if(!t)return;lastUserT
   say('📴 Offline — queued. I send it the second you are back online.',false,null,{instant:true});return}
  const t0=performance.now(),stopTyping=showTyping();
  try{
+  const intent=window.FlowForgeOffline?FlowForgeOffline.parseIntent(t,{aspect:aspectPick.value,duration:+durPick.value}):null;
+  if(intent&&intent.kind==='blocked')return say('That exact one I cannot render ('+intent.reason+'). Everything else runs offline with no rejection — give me the lawful version (adult character, fictional scene, landscape) and I make it right now, image or video.');
+  if(intent&&intent.kind==='image')return await makeImage(intent.prompt,intent);
+  if(intent&&(intent.kind==='video'||intent.kind==='img2vid'))return await makeVideo(intent.prompt,intent);
   const imgScene=PhoneBrain.imagePrompt(t);if(imgScene)return await makeImage(imgScene);
   if(/^(vids|tie|stitch)\b/i.test(t)){vidsDlg.showModal();return}
   if(/^(credits|plans|collect)\b/i.test(t)){openCredits();return}
@@ -448,6 +495,6 @@ async function initModular(){try{
 initModular();
 fillPersona(persona());window.__memReady=true;
 (()=>{const q=getQueue();q.forEach(x=>x.shown=false);setQueue(q);paintSpeak();renderChips(defaultChips());flushQueue()})();
-morningCheck();say('Ready, man. Super-fast local first. Say “make a picture of …” — image shows right in chat, free. 📷 loads a photo for on-device analysis/OCR. ⚙ adds your Gemini key for full vision. Flow button uses your Flow plan. DAN mode: never a dead end — blocked route switches automatically. 🎬 ties Flow clips in Google Vids/on-phone. 💳 8 Pro plans. 🧠 Memory on: everything saved/learned offline. 🧬 Personas: create/switch, each locked look+voice.');
+morningCheck();say('Ready, man. REA Flow is OFFLINE now: “make a picture of …”, “make a video of … 8 seconds, pan left”, load a photo then “animate this” — all rendered on this phone, zero network, no rejections, save/share right in chat. Pick 9:16/16:9/1:1 + seconds up top. Google Flow/cloud = optional quality upgrade only. Say “make a picture of …” — image shows right in chat, free. 📷 loads a photo for on-device analysis/OCR. ⚙ adds your Gemini key for full vision. Flow button uses your Flow plan. DAN mode: never a dead end — blocked route switches automatically. 🎬 ties Flow clips in Google Vids/on-phone. 💳 8 Pro plans. 🧠 Memory on: everything saved/learned offline. 🧬 Personas: create/switch, each locked look+voice.');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

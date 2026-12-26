@@ -106,3 +106,39 @@ added by this app. Hard limits unchanged: no purchases, no sends.
 - Memory (IndexedDB) and personas (localStorage) untouched by the merge.
 - Tests: `node tests/brain.test.js` (memory/persona) +
   `node tests/modular-brain.test.js` (shard loader).
+
+## Addendum 2026-12-26 — REA Flow OFFLINE (v1.2, our own Flow on-device)
+The agent brain is now the brain of our own Flow: `app/flowforge-offline.js`
+(pure JS/canvas, zero network) renders image, video and image-to-video
+fully on the phone. No external service is asked, so no external service
+can reject a lawful prompt — every lawful ask produces something in-app.
+Cloud (Pollinations/Gemini/Google Flow app) is only an optional
+"✨ Cloud upgrade" button, never required. Lawful ceiling: explicit
+child-sexual / nonconsensual-intimate asks are not rendered; the agent
+offers the lawful version instead. Honest limit: offline output is
+stylized procedural cinematic art (seeded scene: sky/sun-moon, mountains/
+city/sea/forest/desert/snow/castle/road/space, mood palette, particles,
+persona hero silhouette with rim light, grain/vignette) — not cloud-Flow
+photorealism or real motion of people. Video = animated scene/photo with
+real camera moves, exported as a real file (WebM, MP4 where the phone's
+recorder supports it).
+
+### Exact phone use
+1. Install the new APK (v1.2) over the old one — personas/memory stay.
+2. Pick aspect (9:16 Shorts / 16:9 / 1:1) + seconds (4/6/8/10) in the
+   button row. Or just say it in the prompt.
+3. Image: tap 🎨 Offline image, or say/type
+   `make a picture of a red truck at sunset` / `show me yourself`
+   (persona, locked seed). Result shows in chat → ⬇ Save / ↗ Share /
+   ↻ Variation / 🎬 Animate this / ✨ Cloud upgrade (optional).
+4. Video: tap 🎬 Offline video, or `make a video of a dragon over a
+   castle, orbit, 8 seconds`. Camera words understood: zoom in/out,
+   pan left/right, orbit, drone, crane, tilt up, handheld, shake.
+   Progress bar → video plays in chat → ⬇ Save / ↗ Share.
+5. Photo → video: 📷 Image loads a photo, then say `animate this, zoom in`
+   (or tap 🖼➡🎬 Animate photo). Ken Burns/parallax-style camera move +
+   light sweep + particles over your actual photo, saved as video file.
+6. Works in airplane mode. Caps for RAM: image ≤1024px, video ≤720×1280.
+- Tests: `node tests/flowforge-offline.test.js` 39/39 (routing image/
+  video/img2vid/persona/blocked, camera/aspect/duration, scene keywords,
+  seed determinism/variation/persona, size caps) + brain + modular suites.

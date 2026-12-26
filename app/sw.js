@@ -1,8 +1,8 @@
-/* Offline shell v3: app + core shard on install; other brain shards
+/* Offline shell v4 (REA Flow offline engine cached): app + core shard on install; other brain shards
    cache on first use only (lazy), never the whole brain up front. */
-const C='phone-agent-v3';
+const C='phone-agent-v4';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C)
- .then(c=>c.addAll(['.','index.html','manifest.webmanifest','icon.svg','brain.js','modular-brain.js','brain/manifest.json','brain/core.json']))
+ .then(c=>c.addAll(['.','index.html','manifest.webmanifest','icon.svg','brain.js','modular-brain.js','flowforge-offline.js','brain/manifest.json','brain/core.json']))
  .then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys()
  .then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k))))
