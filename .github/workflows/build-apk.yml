@@ -9,15 +9,37 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.9'}
-      - run: gradle -p android assembleDebug --stacktrace
+      - name: Version consistency (version.json == build.gradle)
+        run: |
+          python3 - <<'PY'
+          import json,re,sys
+          v=json.load(open('version.json')); g=open('android/app/build.gradle').read()
+          code=int(re.search(r'versionCode (\d+)',g).group(1)); name=re.search(r"versionName '([^']+)'",g).group(1)
+          assert v['versionCode']==code and v['versionName']==name, (v,code,name)
+          print('version ok',code,name)
+          PY
+      - name: Decode stable signing keystore
+        env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}"}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stable.p12"; echo "KEYSTORE_FILE=$RUNNER_TEMP/stable.p12" >> "$GITHUB_ENV"; fi
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PASS: "${{ secrets.KEYSTORE_PASS }}"
+          KEY_ALIAS: "${{ secrets.KEY_ALIAS }}"
+          KEY_PASS: "${{ secrets.KEY_PASS }}"
+        run: gradle -p android assembleRelease --stacktrace
+      - name: Stage APK (stable download name)
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/app-debug.apk
+          sha256sum dist/app-debug.apk
       - uses: actions/upload-artifact@v4
-        with: {name: phone-agent-apk, path: android/app/build/outputs/apk/debug/*.apk}
+        with: {name: phone-agent-apk, path: dist/app-debug.apk}
       - if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
           name: Phone Agent APK
-          files: android/app/build/outputs/apk/debug/*.apk
-
+          files: dist/app-debug.apk
 permissions:
   contents: write

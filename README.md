@@ -152,3 +152,16 @@ ledger and external Vids handoff are removed/banned in this agent: no
 `flow: <prompt>` = offline video, `flow image of <prompt>` = offline
 image, `open flow` = FlowForge studio dialog. Regression test:
 `node tests/flow-ban.test.js`.
+
+## Auto-update (v1.4+)
+App checks `version.json` on GitHub on open, on resume (>1h), and every 6h while open.
+Newer versionCode => APK auto-downloads in background, sha256 verified against the
+GitHub release digest, package/version verified, then 1-tap Install prompt
+(Android requires user confirmation for sideload installs — silent install impossible
+for non-system apps). Stable signing key (GitHub secrets KEYSTORE_*) => updates install
+in place, personas/memory preserved. Toggle + manual check: ⬆ Updates button / ⚙ Keys.
+Release process: bump versionCode/versionName in android/app/build.gradle AND version.json
+(same values, CI enforces), push main — Actions builds signed APK to latest-apk release,
+installed apps pick it up automatically.
+Note: v1.3 and earlier used ephemeral debug signing, so v1.4 is a one-time
+uninstall/reinstall (export memory backup first, import after). All later updates in place.
