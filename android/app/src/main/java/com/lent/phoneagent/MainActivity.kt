@@ -88,13 +88,26 @@ class MainActivity : Activity() {
         return c.inputStream.bufferedReader().use { it.readText() }
     }
 
+    private fun fetchVersion(): String {
+        try { return fetchText(VERSION_URL + "?t=" + System.currentTimeMillis()) }
+        catch (e: Exception) {
+            // raw CDN hiccup fallback: GitHub contents API (raw media type)
+            val c = URL("https://api.github.com/repos/lentjay-AI-tech/phone-agent/contents/version.json?ref=main")
+                .openConnection() as HttpURLConnection
+            c.connectTimeout = 15000; c.readTimeout = 30000
+            c.setRequestProperty("Accept", "application/vnd.github.raw+json")
+            c.setRequestProperty("User-Agent", "PhoneAgent-Updater")
+            return c.inputStream.bufferedReader().use { it.readText() }
+        }
+    }
+
     fun checkForUpdate(manual: Boolean) {
         if (checking) return
         if (!manual && !autoOn()) return
         checking = true
         Thread {
             try {
-                val j = JSONObject(fetchText(VERSION_URL + "?t=" + System.currentTimeMillis()))
+                val j = JSONObject(fetchVersion())
                 val remoteCode = j.getLong("versionCode")
                 val remoteName = j.optString("versionName", remoteCode.toString())
                 val apkUrl = j.getString("apkUrl")

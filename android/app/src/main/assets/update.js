@@ -12,7 +12,7 @@
    paint();
    if(window.AndroidUpdate&&AndroidUpdate.checkNow){AndroidUpdate.setAutoUpdate(autoOn());AndroidUpdate.checkNow(!!manual);return}
    try{
-     const r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'}); const j=await r.json();
+     let j; try{const r=await fetch(VERSION_URL+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok)throw 0; j=await r.json()}catch(e){const r=await fetch('https://api.github.com/repos/lentjay-AI-tech/phone-agent/contents/version.json?ref=main',{headers:{Accept:'application/vnd.github.raw+json'}}); j=await r.json()}
      if(j.versionCode>APP_VERSION_CODE){
        if(typeof say==='function')say('⬆ Update v'+j.versionName+' available. Download: '+j.apkUrl+'\n'+(j.notes||''),false,null,{instant:true});
      } else if(manual&&typeof say==='function')say('✅ Up to date — v'+APP_VERSION_NAME,false,null,{instant:true});
