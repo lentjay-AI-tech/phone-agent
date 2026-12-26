@@ -4,7 +4,7 @@
    as a real video file via captureStream+MediaRecorder.
    No external service = no external rejection: every lawful prompt
    produces something in-app. Honest limit: stylized procedural art,
-   not cloud-Flow photorealism. Cloud stays an optional upgrade button.
+   not cloud-Flow photorealism. Real external Flow is banned in this agent; this is the only Flow route.
    Lawful ceiling: explicit child-sexual / nonconsensual-intimate asks
    are not rendered; a safe alternative scene is offered instead. */
 (function(root){'use strict';

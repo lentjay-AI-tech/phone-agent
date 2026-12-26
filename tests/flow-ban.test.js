@@ -15,4 +15,8 @@ ok('open flow = studio dialog',/openFlowStudio\(\)\{creditsDlg\.showModal\(\)\}/
 ok('flow image -> makeImage',/wantsImage\)\{await makeImage/.test(html));
 ok('flow video -> makeVideo',/await makeVideo\(raw/.test(html));
 ok('no external open() to flow/vids',!/open\([^)]*(flow|vids)/i.test(html));
+const mirror=walk('android/app/src/main/assets').map(f=>fs.readFileSync(f,'utf8')).join('\n');
+ok('APK assets mirror: no labs/vids route',!/labs\.google|vids\.google/.test(mirror));
+ok('APK assets mirror: REAL_FLOW_BANNED present',/REAL_FLOW_BANNED/.test(mirror));
+ok('APK index identical to app index',fs.readFileSync('android/app/src/main/assets/index.html','utf8')===html);
 console.log(`\n${pass}/${pass+fail} PASS`);process.exit(fail?1:0);
