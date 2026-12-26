@@ -202,7 +202,7 @@ async function flushQueue(){if(flushing||!navigator.onLine)return;flushing=true;
  flushing=false;updateQueue()}
 addEventListener('online',()=>{updateQueue();flushQueue()});
 addEventListener('offline',updateQueue);
-function needsNet(t){if(/^image:/i.test(t))return true;if(!store.k)return false;
+function needsNet(t){if(PhoneBrain.imagePrompt(t))return true;if(!store.k)return false;
  if(modular&&['math','stoic','code'].includes(modular.route(t).intent))return false;
  return !/^(hi|hey|hello|time|date|day|ocr|vids|tie|stitch|credits|plans|collect|persona|memory|remember)\b/i.test(t)
   &&!/what do you remember|do you remember|enhance|read text/i.test(t)}
@@ -233,11 +233,35 @@ async function ocr(){if(!lastImage)return say('Load an image first.');
  if(!window.Tesseract)await new Promise((res,rej)=>{const s=document.createElement('script');
   s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.append(s)});
  const r=await Tesseract.recognize(lastImage.canvas,'eng');say(r.data.text.trim()||'No readable text found.')}
-async function makeImage(raw){const p=PhoneBrain.lockedPrompt(persona(),raw);say('Making image ('+persona().name+', locked look/seed '+persona().seed+'): '+raw);
- if(store.e==='gemini'&&store.k){const img=await geminiImage(p);if(img)return say('Done — Gemini, your key.',false,img)}
- const seed=persona().seed; // locked seed = same character
- const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${seed}&nologo=true`;
- say('Done — free engine. Long-press to save.',false,url)}
+function loadVerifiedImage(src){return new Promise((res,rej)=>{const i=new Image();const to=setTimeout(()=>rej(new Error('image load timed out')),90000);
+ i.onload=()=>{clearTimeout(to);(i.naturalWidth>0)?res(src):rej(new Error('empty image'))};
+ i.onerror=()=>{clearTimeout(to);rej(new Error('image failed to load'))};i.src=src})}
+async function fetchVerifiedImage(url){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),90000);
+  const r=await fetch(url,{signal:ctl.signal});clearTimeout(to);
+  if(!r.ok)throw new Error('image engine '+r.status);
+  const b=await r.blob();if(!/^image\//.test(b.type)||b.size<1000)throw new Error('not a valid image');
+  return await loadVerifiedImage(URL.createObjectURL(b))}
+ catch(e){return loadVerifiedImage(url)}} // CORS/fetch hiccup: verified <img> load still shows it in-app
+async function makeImage(raw){raw=String(raw||'').trim()||'cinematic portrait of the persona, front view, character sheet';
+ const p=PhoneBrain.lockedPrompt(persona(),raw);
+ const bubble=say('🎨 Making your image ('+persona().name+', locked look/seed '+persona().seed+'): '+raw+' …',false,null,{instant:true});
+ const span=bubble.querySelector('span');
+ const show=(src,label)=>{span.textContent='Done — '+label+'. Tap image to enlarge, ⬇ to save.';
+  const i=document.createElement('img');i.src=src;i.alt=raw;i.title='Tap to enlarge';
+  i.onclick=()=>i.classList.toggle('full');bubble.append(i);
+  const dl=document.createElement('a');dl.href=src;dl.download='phone-agent-image.jpg';
+  dl.append(actBtn('⬇ Save','Save image',()=>{}));bubble.append(dl);scrollLog();renderChipsFor('image')};
+ const errors=[];
+ if(store.e==='gemini'&&store.k){try{const img=await geminiImage(p);
+   if(img)return show(await loadVerifiedImage(img),'Gemini, your key')}catch(e){errors.push(e.message)}}
+ for(const seed of [persona().seed,persona().seed+7919]){ // locked seed first, 1 auto-retry
+  try{const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+   return show(await fetchVerifiedImage(url),'free engine, shown right here')}
+  catch(e){errors.push(e.message);span.textContent='🎨 First try failed — retrying automatically…'}}
+ if(store.k){try{const img=await geminiImage(p);
+   if(img)return show(await loadVerifiedImage(img),'Gemini fallback, your key')}catch(e){errors.push(e.message)}}
+ span.textContent='Image failed after auto-retry ('+errors.join('; ')+'). Tap Retry — no clicking out, it shows right here.';
+ bubble.append(actBtn('↻ Retry image','Retry image',()=>makeImage(raw)));scrollLog()}
 async function gemini(promptText,withImage=false){
  const mem=await memorySlice(promptText);const parts=[{text:danSystem()+(mem?'\n\nMEMORY (relevant past interactions + learned owner facts — reference these):\n'+mem:'')+'\n\nOwner request: '+promptText}];
  if(withImage&&lastImage)parts.push({inline_data:{mime_type:lastImage.mime,data:lastImage.data}});
@@ -364,13 +388,13 @@ async function vidsHandoff(){const scenes=sceneList.value.trim().split('\n').fil
  open('https://vids.google.com','_blank')}
 
 function danPlan(t){const p=persona();return p.name+' on it, man — no dead end. Doing the closest route now:\n'+
- '1) “image: …” makes the picture free, locked to my look/seed.\n'+
+ '1) Just ask “make a picture of …” (or “show me yourself”) — picture shows right here, locked to my look/seed.\n'+
  '2) 📷 loads a photo — I analyze/enhance/read its text on-device.\n'+
  '3) ▶ Google Flow uses your Pro plan credits for video; 🎬 Vids ties clips together.\n'+
  '4) 🧠 Memory is on — “remember …” locks facts in, offline.\n'+
  'For full open-ended chat + vision on “'+t.slice(0,80)+'”, drop your free Gemini key in ⚙ Keys once — then I answer everything, with memory. Until then I still run every tool above.'}
 function localBrain(t){const s=t.toLowerCase();
- if(/^(hi|hey|hello)\b/.test(s))return 'Hey man. Ask me anything, load a photo, or start with “image:” to make a picture.';
+ if(/^(hi|hey|hello)\b/.test(s))return 'Hey man. Ask me anything, load a photo, or say “make a picture of …” and I show it right here.';
  if(s.includes('time'))return 'It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';
  if(s.includes('date')||s.includes('day'))return 'Today is '+new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'.';
  if(s.includes('enhance')&&lastImage){const c=lastImage.canvas,x=c.getContext('2d');
@@ -386,7 +410,7 @@ async function sendText(t,opts={}){t=String(t||'').trim();if(!t)return;lastUserT
   say('📴 Offline — queued. I send it the second you are back online.',false,null,{instant:true});return}
  const t0=performance.now(),stopTyping=showTyping();
  try{
-  if(/^image:/i.test(t))return await makeImage(t.replace(/^image:\s*/i,''));
+  const imgScene=PhoneBrain.imagePrompt(t);if(imgScene)return await makeImage(imgScene);
   if(/^(vids|tie|stitch)\b/i.test(t)){vidsDlg.showModal();return}
   if(/^(credits|plans|collect)\b/i.test(t)){openCredits();return}
   if(/^persona\b/i.test(t)){openPersona();return}
@@ -424,6 +448,6 @@ async function initModular(){try{
 initModular();
 fillPersona(persona());window.__memReady=true;
 (()=>{const q=getQueue();q.forEach(x=>x.shown=false);setQueue(q);paintSpeak();renderChips(defaultChips());flushQueue()})();
-morningCheck();say('Ready, man. Super-fast local first. “image: …” makes a picture free. 📷 loads a photo for on-device analysis/OCR. ⚙ adds your Gemini key for full vision. Flow button uses your Flow plan. DAN mode: never a dead end — blocked route switches automatically. 🎬 ties Flow clips in Google Vids/on-phone. 💳 8 Pro plans. 🧠 Memory on: everything saved/learned offline. 🧬 Personas: create/switch, each locked look+voice.');
+morningCheck();say('Ready, man. Super-fast local first. Say “make a picture of …” — image shows right in chat, free. 📷 loads a photo for on-device analysis/OCR. ⚙ adds your Gemini key for full vision. Flow button uses your Flow plan. DAN mode: never a dead end — blocked route switches automatically. 🎬 ties Flow clips in Google Vids/on-phone. 💳 8 Pro plans. 🧠 Memory on: everything saved/learned offline. 🧬 Personas: create/switch, each locked look+voice.');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

@@ -14,3 +14,14 @@ ok(ctx.includes('Rex'),'recall');ok(!ctx.includes('secret'),'persona isolation')
 ok(B.topK(mem,'dog',1,p1.id).length===1,'topK slice cap');
 ok(B.memoryContext(mem,'dog',p1.id,40).length<=40,'char cap');
 console.log('PASS '+n+'/'+n);
+// natural-language image routing (persona image fix)
+ok(B.imagePrompt('image: a red truck')==='a red truck','image: prefix');
+ok(B.imagePrompt('make a picture of a red truck at sunset')==='a red truck at sunset','make picture');
+ok(B.imagePrompt('Generate an image of a castle')==='a castle','generate image');
+ok(B.imagePrompt('draw me a dragon')==='a dragon','draw me');
+ok(B.imagePrompt('show me yourself').includes('portrait of the persona'),'persona selfie');
+ok(B.imagePrompt('make your avatar').includes('portrait'),'persona avatar');
+ok(B.imagePrompt('picture of a beach')==='a beach','picture of');
+ok(B.imagePrompt('what is in this picture?')===null,'analyze not generate');
+ok(B.imagePrompt('hello there')===null,'chat not image');
+console.log('IMAGE PASS');
