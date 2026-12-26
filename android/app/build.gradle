@@ -7,6 +7,4 @@ android{namespace 'com.lent.phoneagent';compileSdk 35
 dependencies{
  implementation 'androidx.core:core-ktx:1.15.0'
  // On-device vision LLM: Gemma 3n E2B int4 .task (~2-3GB, downloaded in-app, never bundled in APK)
- implementation 'com.google.mediapipe:tasks-genai:0.10.27'
- implementation 'com.google.mediapipe:tasks-vision:0.10.27'
 }
