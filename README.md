@@ -165,3 +165,13 @@ Release process: bump versionCode/versionName in android/app/build.gradle AND ve
 installed apps pick it up automatically.
 Note: v1.3 and earlier used ephemeral debug signing, so v1.4 is a one-time
 uninstall/reinstall (export memory backup first, import after). All later updates in place.
+
+## Forge v2.0 (2026-12-27) — all 17 REA tools, 1 APK
+Open app = Forge home. Tabs: VoiceForge, TemporalForge, GeminiForge, FlowForge,
+ForgeBlend, WhiteboardForge, AdForge, NotebookLM-forge, TubeMagic-forge,
+VideoForge, FleetPost, vidIQ-Thumbnail, vidIQ-Video, Boost Analytics,
+YouTube Boost REA, Phone Agent (full agent inside), REA Engine + Paid Options.
+Long-press any button = plain-English definition. Offline-first; Gemini key
+optional, stored on phone only. Same package/signing: updates over v1.4,
+data kept. If Android blocks: export Phone Agent memory, uninstall, install
+v2.0, import.

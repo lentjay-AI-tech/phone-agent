@@ -1,504 +1,167 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020"><title>Phone Agent</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>Forge — All Tools In One</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0b1020;color:#eef2ff;height:100dvh;display:flex;flex-direction:column}
-header{padding:14px 16px;background:#121a33;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:19px;margin:0}.sub{font-size:12px;color:#9fb0d8}
-#log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:88%;padding:11px 13px;border-radius:16px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
-.me{align-self:flex-end;background:#2563eb}.bot{align-self:flex-start;background:#1b2748}
-.msg img,.msg video{max-width:100%;border-radius:12px;display:block;margin-top:8px}
-.msg video{width:100%;background:#000}
-select.pick{background:#26345e;color:#fff;border:0;border-radius:12px;padding:9px;font-weight:700}
-progress{width:100%;height:10px}
-.bar{display:flex;gap:8px;padding:10px;background:#121a33;align-items:end}
-textarea{flex:1;border:0;border-radius:14px;padding:12px;font-size:16px;max-height:120px}
-button{border:0;border-radius:14px;padding:12px 14px;background:#2563eb;color:#fff;font-weight:700}
-button.ghost{background:#26345e}.row{display:flex;gap:8px;padding:0 10px 10px;background:#121a33;flex-wrap:wrap}
-.row button{padding:9px 11px;font-size:13px}dialog{border:0;border-radius:18px;width:min(92vw,480px)}
-dialog input,dialog select{width:100%;padding:11px;margin:6px 0 12px;border-radius:10px;border:1px solid #bbb}
-small{color:#9fb0d8}
-.who{display:flex;gap:11px;align-items:center;min-width:0}
-.avatar{position:relative;width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;overflow:visible}
-.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
-.dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2px solid #121a33;background:#22c55e;z-index:2}
-.dot.off{background:#f59e0b}
-.wrap{display:flex;flex-direction:column;max-width:88%}
-.wrap.me{align-self:flex-end;align-items:flex-end}.wrap.bot{align-self:flex-start;align-items:flex-start}
-.wrap .msg{max-width:100%}
-.actions{display:flex;gap:4px;margin-top:3px;opacity:.8}
-.actions button{background:transparent;color:#9fb0d8;padding:3px 7px;font-size:12px;font-weight:600;border-radius:8px}
-.actions button:active{background:#26345e;color:#fff}
-.msg img{cursor:zoom-in}.msg img.full{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;object-fit:contain;background:#000;z-index:50;border-radius:0;cursor:zoom-out}
-.dots{display:inline-flex;gap:4px;padding:4px 2px}.dots i{width:7px;height:7px;border-radius:50%;background:#9fb0d8;animation:blink 1s infinite}
-.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
-@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-#chips{display:flex;gap:7px;padding:8px 10px 2px;background:#0b1020;overflow-x:auto;scrollbar-width:none}
-#chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;background:#1b2748;color:#dbe6ff;border:1px solid #2c3d6e;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600}
-.chip:active{background:#2563eb}
-#queueBar{padding:8px 14px;background:#451a03;color:#fcd34d;font-size:13px;font-weight:700;text-align:center}
-.bar .voice{flex:0 0 52px;height:52px;font-size:22px;padding:0;border-radius:50%}
-#micBtn{background:#7c3aed}#micBtn.listening{background:#dc2626;animation:pulse 1s infinite}
-#speakBtn.on{background:#16a34a}
-#sendBtn{flex:0 0 52px;height:52px;font-size:20px;padding:0;border-radius:50%}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Roboto,Arial;background:#0b1020;color:#f4f6ff;font-size:18px}
+header{position:sticky;top:0;background:#111936;padding:14px 16px;z-index:5;border-bottom:3px solid #ffcf3f}
+h1{margin:0;font-size:30px}header p{margin:4px 0 0;color:#c9d4ff;font-size:16px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#0e1530;position:sticky;top:86px;z-index:4}
+nav button{flex:0 0 auto;background:#1c2a5e;color:#fff;border:2px solid #3b55b8;border-radius:999px;padding:12px 16px;font-size:17px;font-weight:700}
+nav button.on{background:#ffcf3f;color:#111;border-color:#ffcf3f}
+main{padding:16px;max-width:980px;margin:auto}
+.card{background:#151f42;border:2px solid #2b3d82;border-radius:18px;padding:18px;margin:0 0 16px}
+.big{font-size:26px;font-weight:800;margin:0 0 6px}.plain{color:#d7e0ff;line-height:1.45}
+label{display:block;font-weight:800;margin:16px 0 6px;font-size:18px}
+.help{color:#aebcf5;font-size:15px;margin:0 0 6px;line-height:1.4}
+input,textarea,select{width:100%;padding:14px;border-radius:12px;border:2px solid #3b55b8;background:#0b1020;color:#fff;font-size:18px}
+textarea{min-height:110px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button.act{background:#ffcf3f;color:#111;border:0;border-radius:14px;padding:16px 20px;font-size:19px;font-weight:900;flex:1;min-width:150px}
+button.alt{background:#24377c;color:#fff;border:2px solid #4a68d8;border-radius:14px;padding:14px 16px;font-size:17px;font-weight:800;flex:1;min-width:130px}
+button:active{transform:scale(.98)}
+.out{white-space:pre-wrap;background:#070b18;border:2px solid #2b3d82;border-radius:14px;padding:16px;margin-top:16px;line-height:1.5;min-height:70px;word-break:break-word}
+canvas{width:100%;height:auto;border-radius:14px;margin-top:16px;background:#000;display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tile{background:#1c2a5e;border:2px solid #3b55b8;color:#fff;border-radius:16px;padding:18px;text-align:left;font-size:18px;font-weight:800}
+.tile small{display:block;font-weight:400;color:#c9d4ff;margin-top:6px;line-height:1.35}
+#tip{position:fixed;left:12px;right:12px;bottom:14px;background:#ffcf3f;color:#111;padding:16px;border-radius:16px;font-size:18px;font-weight:700;display:none;z-index:9;box-shadow:0 8px 30px #000}
+.badge{display:inline-block;background:#1e7a3c;color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800}
+.badge.warn{background:#8a5a00}
+.hist{color:#aebcf5;font-size:15px;margin-top:12px;white-space:pre-wrap}
+a{color:#ffcf3f;font-weight:800}
 </style></head><body>
-<header><div class="who"><div class="avatar"><span id="avatarInit">DA</span><img id="avatarImg" alt="" hidden><span id="netDot" class="dot"></span></div>
-<div><h1 id="agentName">Phone Agent</h1><div class="sub" id="status">Fast local brain • imagery ready</div></div></div>
-<button class="ghost" onclick="settings.showModal()">⚙ Keys</button></header>
-<main id="log"></main>
-<div class="row">
-<button class="ghost" onclick="file.click()">📷 Image</button>
-<button class="ghost" onclick="quick('image: ')">🎨 Offline image</button>
-<button class="ghost" onclick="quick('video: ')">🎬 Offline video</button>
-<button class="ghost" onclick="animatePhoto()">🖼➡🎬 Animate photo</button>
-<select class="pick" id="aspectPick" title="Aspect"><option>9:16</option><option>16:9</option><option>1:1</option></select>
-<select class="pick" id="durPick" title="Video seconds"><option value="4">4s</option><option value="6" selected>6s</option><option value="8">8s</option><option value="10">10s</option></select>
-<button class="ghost" onclick="flow()">▶ Our Flow (offline)</button>
-<button class="ghost" onclick="quick('ocr')">🔎 Read text in image</button>
-<button class="ghost" onclick="vidsDlg.showModal()">🎬 Tie clips on-phone</button>
-<button class="ghost" onclick="openFlowStudio()">▶ FlowForge studio</button>
-<button class="ghost" onclick="openPersona()">🧬 Personas</button>
-<button class="ghost" onclick="openMemory()">🧠 Memory</button>
-<button class="ghost" id="checkForUpdatesBtn" onclick="PhoneAgentUpdate.check(true)">⬆ Updates <span id="appVersion">v1.4</span></button>
-</div>
-<div id="queueBar" hidden></div>
-<div id="chips" aria-label="Quick replies"></div>
-<form class="bar" onsubmit="send(event)">
-<button type="button" id="micBtn" class="voice" onclick="toggleMic()" title="Talk to me" aria-label="Voice input">🎙</button>
-<textarea id="box" rows="1" placeholder="Ask, or tap 🎙 and talk…"></textarea>
-<button type="button" id="speakBtn" class="voice ghost" onclick="toggleSpeak()" title="Voice out on/off" aria-label="Voice output">🔇</button>
-<button id="sendBtn" title="Send" aria-label="Send">➤</button></form>
-<input id="file" type="file" accept="image/*" capture="environment" hidden>
-<input id="clips" type="file" accept="video/*" multiple hidden>
-<dialog id="vidsDlg"><h3>Our Flow — tie clips together on-phone</h3>
-<p><small>1) Make clips in Our Flow (offline, inside this agent). 2) Add clips here in order — this phone stitches them into one video you can save. Real external Flow is banned in this agent.</small></p>
-<label>Scene / clip prompts, one per line<textarea id="sceneList" rows="5" style="width:100%" placeholder="Clip 1 prompt&#10;Clip 2 prompt&#10;Clip 3 prompt"></textarea></label>
-<p id="clipState"><small>No clips added yet.</small></p>
-<button onclick="clips.click()">Add clips</button>
-<button onclick="stitchClips()">Stitch on phone → save video</button>
-<button onclick="vidsHandoff()">Copy assembly sheet</button>
-<button class="ghost" onclick="vidsDlg.close()">Close</button></dialog>
-<dialog id="creditsDlg"><h3>▶ Our Flow — FlowForge studio (offline)</h3>
-<label><input type="checkbox" id="autoUpdateToggle" checked onchange="PhoneAgentUpdate.setAuto(this.checked)" style="width:auto"> Auto-update (check GitHub on open + every 6h, download in background, 1-tap install — personas/memory kept)</label>
-<button class="ghost" onclick="PhoneAgentUpdate.check(true)">⬆ Check for updates now</button>
-<p><small>Real external Flow is banned in this agent. Image, video and image-to-video all render inside this agent, on this phone, zero network, no credits, no external rejection for lawful prompts.</small></p>
-<button onclick="creditsDlg.close();quick('image: ')">🎨 Offline image</button>
-<button onclick="creditsDlg.close();quick('video: ')">🎬 Offline video</button>
-<button onclick="creditsDlg.close();animatePhoto()">🖼➡🎬 Animate photo</button>
-<button class="ghost" onclick="creditsDlg.close()">Close</button></dialog>
-<dialog id="personaDlg"><h3>Personas — create, switch, lock look + voice</h3>
-<label>Active persona<select id="pSwitch" onchange="switchPersona(this.value)"></select></label>
-<button class="ghost" onclick="newPersona()">＋ New persona</button>
-<label>Agent name<input id="pName" placeholder="DAN"></label>
-<label>Look (used for avatar / Our Flow / image prompts)<input id="pLook" placeholder="e.g. sharp cinematic android, blue jacket, confident"></label>
-<label>How it acts<input id="pAct" placeholder="e.g. direct, fast, funny, zero fluff, gets it done"></label>
-<label>Voice style (locked)<input id="pVoice" placeholder="e.g. deep, calm, quick"></label>
-<label>Phone voice name (optional, exact)<input id="pVoiceName" placeholder="leave blank = auto"></label>
-<label>Pitch 0.5–2<input id="pPitch" type="number" step="0.05" min="0.5" max="2"></label>
-<label>Rate 0.5–2<input id="pRate" type="number" step="0.05" min="0.5" max="2"></label>
-<p><small id="pLockInfo"></small></p>
-<button onclick="savePersona()">🔒 Lock persona + make avatar</button>
-<button class="ghost" onclick="personaDlg.close()">Close</button></dialog>
-<dialog id="memoryDlg"><h3>🧠 Memory — everything, on this phone</h3>
-<p><small id="memInfo">Loading…</small></p>
-<p><small>Every chat is saved on-phone (IndexedDB, offline). Facts auto-learned: “remember …”, “my … is …”, “I like/prefer …”, “always/never …”. Only the best-matching slice loads per question — never the whole brain, so no memory crash. Export = backup / move to a new phone. Import past chats to teach it history.</small></p>
-<button onclick="exportMemory()">⬇ Export memory backup</button>
-<button class="ghost" onclick="memFile.click()">⬆ Import memory / past chats</button>
-<button class="ghost" onclick="memoryDlg.close()">Close</button></dialog>
-<input id="memFile" type="file" accept=".json,.txt,.md" hidden>
-<dialog id="settings"><h3>Your keys — stored only on this phone</h3>
-<label>Gemini API key (free AI Studio key, optional)<input id="gkey" type="password" autocomplete="off"></label>
-<label>Image engine<select id="engine"><option value="pollinations">Free, no key</option><option value="gemini">Gemini (your key/plan)</option></select></label>
-<label><input type="checkbox" id="autoUpdateToggle" checked onchange="PhoneAgentUpdate.setAuto(this.checked)" style="width:auto"> Auto-update (check GitHub on open + every 6h, download in background, 1-tap install — personas/memory kept)</label>
-<button class="ghost" onclick="PhoneAgentUpdate.check(true)">⬆ Check for updates now</button>
-<p><small>Real external Flow is banned in this agent. Every Flow button/prompt opens Our Flow (FlowForge) offline inside the agent. Never share keys.</small></p>
-<button onclick="saveSettings()">Save</button> <button class="ghost" onclick="settings.close()">Close</button></dialog>
-<script src="update.js"></script>
-<script src="brain.js"></script>
-<script src="modular-brain.js"></script>
-<script src="flowforge-offline.js"></script>
+<header><h1>🔨 Forge</h1><p>All 17 tools. One app. Tap a tool. Long-press any button to see what it does.</p></header>
+<nav id="nav"></nav><main id="main"></main><div id="tip"></div>
 <script>
-const log=document.getElementById('log'),box=document.getElementById('box'),file=document.getElementById('file');
-let lastImage=null,lastText='';
-const store={get k(){return localStorage.getItem('geminiKey')||''},get e(){return localStorage.getItem('engine')||'pollinations'}};
-gkey.value=store.k;engine.value=store.e;
-function saveSettings(){localStorage.setItem('geminiKey',gkey.value.trim());localStorage.setItem('engine',engine.value);settings.close();say('Saved on this phone only.')}
-let lastUserText='';
-function scrollLog(force){if(force||log.scrollHeight-log.scrollTop-log.clientHeight<180)log.scrollTop=log.scrollHeight}
-function actBtn(label,title,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.onclick=fn;return b}
-function actionsFor(t,me,img){const a=document.createElement('div');a.className='actions';
- const cp=actBtn('⧉ Copy','Copy message',async()=>{try{await navigator.clipboard.writeText(t);cp.textContent='✓ Copied'}catch(e){cp.textContent='Copy failed'}
-  setTimeout(()=>cp.textContent='⧉ Copy',1400)});a.append(cp);
- if(!me)a.append(actBtn('🔊','Speak this',()=>speakText(t)));
- if(me){a.append(actBtn('✏️ Edit','Edit and resend',()=>{box.value=t;box.focus();grow()}),
-  actBtn('↻ Retry','Send again',()=>sendText(t)))}
- else if(lastUserText)a.append(actBtn('↻ Retry','Ask again',()=>sendText(lastUserText)));
- if(img){const dl=document.createElement('a');dl.href=img;dl.download='phone-agent-image.jpg';dl.target='_blank';
-  dl.append(actBtn('⬇ Save','Save image',()=>{}));a.append(dl)}
- return a}
-function say(t,me=false,img=null,opts={}){t=String(t);
- const wrap=document.createElement('div');wrap.className='wrap '+(me?'me':'bot');
- const d=document.createElement('div');d.className='msg '+(me?'me':'bot');
- const span=document.createElement('span');d.append(span);wrap.append(d);log.append(wrap);
- if(!me){lastText=t;if(window.__memReady)remember('chat',persona().name+': '+t)}
- const done=()=>{if(img){const i=document.createElement('img');i.src=img;i.alt='image — tap to enlarge';i.loading='lazy';
-    i.title='Tap to enlarge';i.onclick=()=>i.classList.toggle('full');d.append(i)}
-   wrap.append(actionsFor(t,me,img));scrollLog(me);
-   if(!me){renderChipsFor(t);if(autoSpeakOn())speakText(t)}};
- if(me||opts.instant||t.length<24){span.textContent=t;done()}
- else{span.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';scrollLog();
-  const parts=t.split(/(\s+)/);let i=0;const step=Math.max(2,Math.ceil(parts.length/45));
-  setTimeout(()=>{const iv=setInterval(()=>{i+=step;span.textContent=parts.slice(0,i).join('');scrollLog();
-    if(i>=parts.length){clearInterval(iv);span.textContent=t;done()}},24)},180)}
- scrollLog(me);return d}
-function showTyping(){const w=document.createElement('div');w.className='wrap bot';
- w.innerHTML='<div class="msg bot"><span class="dots"><i></i><i></i><i></i></span></div>';
- log.append(w);scrollLog();return()=>w.remove()}
-function quick(t){box.value=t;box.focus()}
-function speakText(t){if(!t||!window.speechSynthesis)return;const p=persona(),u=new SpeechSynthesisUtterance(t);
- u.pitch=p.pitch||1;u.rate=p.rate||1;
- const vs=speechSynthesis.getVoices();const v=vs.find(x=>p.voiceName&&x.name===p.voiceName)||vs.find(x=>/^en/i.test(x.lang));
- if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}
-function speakLast(){speakText(lastText)}
-function autoSpeakOn(){return localStorage.getItem('autoSpeak')==='1'}
-function paintSpeak(){speakBtn.textContent=autoSpeakOn()?'🔊':'🔇';speakBtn.classList.toggle('on',autoSpeakOn())}
-function toggleSpeak(){if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();return}
- const on=!autoSpeakOn();localStorage.setItem('autoSpeak',on?'1':'0');paintSpeak();
- if(on&&lastText)speakText(lastText);
- else say(on?'🔊 Voice out ON — I read every reply aloud.':'🔇 Voice out off.',false,null,{instant:true})}
-let rec=null;
-function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR)return say('Voice input is not supported in this browser — type it, or use the keyboard mic.',false,null,{instant:true});
- if(rec){rec.stop();return}
- rec=new SR();rec.lang='en-US';rec.interimResults=true;
- micBtn.classList.add('listening');box.placeholder='Listening… talk now';
- rec.onresult=e=>{let fin='',mid='';for(const r of e.results){if(r.isFinal)fin+=r[0].transcript;else mid+=r[0].transcript}
-  box.value=(fin||mid).trim();grow();
-  if(fin.trim()){const t=fin.trim();box.value='';grow();sendText(t)}};
- rec.onerror=e=>{if(e.error!=='aborted')say('Mic: '+e.error+' — check mic permission, then tap 🎙 again.',false,null,{instant:true})};
- rec.onend=()=>{rec=null;micBtn.classList.remove('listening');box.placeholder='Ask, or tap 🎙 and talk…'};
- rec.start()}
-function chipTap(c){if(c.fill){box.value=c.fill;box.focus();grow()}
- else if(c.send==='__flow')flow();else if(c.send==='__mic')toggleMic();
- else if(c.send==='__speak')toggleSpeak();else sendText(c.send||c.label)}
-function renderChips(list){chips.innerHTML='';list.forEach(c=>{const b=document.createElement('button');
- b.type='button';b.className='chip';b.textContent=c.label;b.onclick=()=>chipTap(c);chips.append(b)})}
-function defaultChips(){return[{label:'🎙 Talk',send:'__mic'},{label:'Tell me more',send:'Tell me more about that'},
- {label:'Shorter',send:'Say that shorter and plainer'},{label:'🎨 Make image',fill:'image: '},
- {label:'🧠 What do you remember?',send:'What do you remember about me?'}]}
-function renderChipsFor(t){const s=t.toLowerCase();let list;
- if(/image|picture|avatar|enhance|video/.test(s))list=[{label:'🎨 Offline image',fill:'image: '},
-  {label:'🎬 Offline video',fill:'video: '},{label:'🖼➡🎬 Animate this',send:'animate this, zoom in'},
-  {label:'▶ Our Flow (offline)',send:'__flow'}];
- else if(/memory|remember|locked into/.test(s))list=[{label:'🧠 What do you remember?',send:'What do you remember about me?'},
-  {label:'Remember this: ',fill:'remember '},{label:'🎙 Talk',send:'__mic'}];
- else if(/credit|flow plan|collected/.test(s))list=[{label:'▶ FlowForge studio',send:'__flow'},
-  {label:'▶ Open Our Flow',send:'__flow'},{label:'🎬 Offline video',fill:'video: '}];
- else if(/offline|queued/.test(s))list=[{label:'🎨 Make image (queues)',fill:'image: '},
-  {label:'What time is it?',send:'What time is it?'},{label:'🧠 Memory',send:'memory'}];
- else list=defaultChips();
- renderChips(list)}
-function getQueue(){try{return JSON.parse(localStorage.getItem('offlineQueue')||'[]')}catch(e){return[]}}
-function setQueue(q){localStorage.setItem('offlineQueue',JSON.stringify(q));updateQueue()}
-function updateQueue(){const q=getQueue(),off=!navigator.onLine;
- queueBar.hidden=!(off||q.length);
- queueBar.textContent=off?('📴 Offline'+(q.length?' • '+q.length+' queued — sends automatically when back online':' — local brain + memory still work'))
-  :('📤 Sending '+q.length+' queued…');
- netDot.className='dot'+(off?' off':'')}
-let flushing=false;
-async function flushQueue(){if(flushing||!navigator.onLine)return;flushing=true;
- while(navigator.onLine&&getQueue().length){const q=getQueue(),item=q.shift();setQueue(q);
-  await sendText(item.t,{fromQueue:true,shown:item.shown})}
- flushing=false;updateQueue()}
-addEventListener('online',()=>{updateQueue();flushQueue()});
-addEventListener('offline',updateQueue);
-function needsNet(t){if(window.FlowForgeOffline&&FlowForgeOffline.parseIntent(t))return false;if(!store.k)return false;
- if(modular&&['math','stoic','code'].includes(modular.route(t).intent))return false;
- return !/^(hi|hey|hello|time|date|day|ocr|vids|tie|stitch|credits|plans|collect|persona|memory|remember)\b/i.test(t)
-  &&!/what do you remember|do you remember|enhance|read text/i.test(t)}
-function grow(){box.style.height='auto';box.style.height=Math.min(120,box.scrollHeight)+'px'}
-box.addEventListener('input',grow);
-box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();
- const t=box.value.trim();if(t){box.value='';grow();sendText(t)}}});
-/* REAL_FLOW_BANNED: every Flow button/prompt opens Our Flow (FlowForge) offline inside this agent. Never external. */
-function openFlowStudio(){creditsDlg.showModal()}
-async function flow(rawArg){
- const raw=String(rawArg||box.value||'').replace(/^(?:google\s+)?flow\s*[:\-]?\s*/i,'').replace(/^image:\s*/i,'').trim();
- box.value='';grow();
- if(!raw){say('▶ Our Flow (offline, inside this agent — real external Flow is banned here). Type: “flow: a dragon over a castle” = video, “flow image of a red truck” = image, load a photo then “animate this”.',false,null,{instant:true});
-  box.placeholder='Our Flow prompt… e.g. flow: dragon over castle, orbit, 8 seconds';box.focus();return}
- return routeFlowPrompt('flow: '+raw)}
-async function routeFlowPrompt(t){
- const raw=String(t).replace(/^.*?(?:google\s+)?flow\b\s*(?:image|video|clip)?\s*[:\-]?\s*/i,'').trim();
- const wantsImage=/\bflow\s+image\b|\bimage\b.*\bflow\b/i.test(t)&&!/\bvideo|clip|animate\b/i.test(t);
- const wantsAnim=/animate|image\s*to\s*video|photo\s*to\s*video/i.test(t);
- if(!raw||/^(open|use|start|launch|go to|show( me)?|studio|credits?|plans?|collect(ed)?)$/i.test(raw)){openFlowStudio();return true}
- const intent=FlowForgeOffline.parseIntent((wantsAnim?'animate this ':wantsImage?'image: ':'video: ')+raw,{aspect:aspectPick.value,duration:+durPick.value});
- if(intent&&intent.kind==='blocked'){say('That exact one I cannot render ('+intent.reason+'). Our Flow runs everything lawful offline — give me the lawful version and I make it right now.');return true}
- if(wantsImage){await makeImage(raw,intent);return true}
- await makeVideo(raw,intent||{kind:wantsAnim?'img2vid':'video',prompt:raw});return true}
-file.onchange=async()=>{const f=file.files[0];if(!f)return;const url=URL.createObjectURL(f);
- const bmp=await createImageBitmap(f);lastImage=await shrink(bmp,1024);
- say(`Image loaded on-device: ${bmp.width}×${bmp.height}. Say “animate this” to turn it into a video offline, or ask about it / “enhance”.`,true,url);
- say(analyze(lastImage.canvas))}
-async function shrink(bmp,max){const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
- const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
- c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
- return{canvas:c,data:c.toDataURL('image/jpeg',.86).split(',')[1],mime:'image/jpeg'}}
-function analyze(c){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;
- let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=40){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
- r/=n;g/=n;b/=n;const bright=Math.round((r+g+b)/3);
- const tone=bright>170?'bright':bright>90?'mid-tone':'dark';
- const cast=r>g+18&&r>b+18?'warm/red':b>r+18?'cool/blue':g>r+18?'green':'neutral';
- return `On-device look: ${c.width}×${c.height}, ${tone}, ${cast} cast, avg RGB ${r|0}/${g|0}/${b|0}. Add a Gemini key in ⚙ for full vision answers.`}
-async function ocr(){if(!lastImage)return say('Load an image first.');
- say('Reading text on-device…');
- if(!window.Tesseract)await new Promise((res,rej)=>{const s=document.createElement('script');
-  s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.append(s)});
- const r=await Tesseract.recognize(lastImage.canvas,'eng');say(r.data.text.trim()||'No readable text found.')}
-function loadVerifiedImage(src){return new Promise((res,rej)=>{const i=new Image();const to=setTimeout(()=>rej(new Error('image load timed out')),90000);
- i.onload=()=>{clearTimeout(to);(i.naturalWidth>0)?res(src):rej(new Error('empty image'))};
- i.onerror=()=>{clearTimeout(to);rej(new Error('image failed to load'))};i.src=src})}
-async function fetchVerifiedImage(url){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),90000);
-  const r=await fetch(url,{signal:ctl.signal});clearTimeout(to);
-  if(!r.ok)throw new Error('image engine '+r.status);
-  const b=await r.blob();if(!/^image\//.test(b.type)||b.size<1000)throw new Error('not a valid image');
-  return await loadVerifiedImage(URL.createObjectURL(b))}
- catch(e){return loadVerifiedImage(url)}} // CORS/fetch hiccup: verified <img> load still shows it in-app
-let lastGenCanvas=null,flowVariation=0;
-function flowOpts(extra){return Object.assign({aspect:document.getElementById('aspectPick')?.value||'9:16',
- duration:+document.getElementById('durPick')?.value||6,persona:persona(),personaSeed:persona().seed},extra||{})}
-function mediaActions(bubble,url,name,extra){const row=document.createElement('div');row.className='actions';
- const dl=document.createElement('a');dl.href=url;dl.download=name;dl.append(actBtn('⬇ Save','Save file',()=>{}));row.append(dl);
- if(navigator.canShare){row.append(actBtn('↗ Share','Share file',async()=>{try{
-   const b=await(await fetch(url)).blob();const f=new File([b],name,{type:b.type});
-   if(navigator.canShare({files:[f]}))await navigator.share({files:[f]})}catch(e){}}))}
- (extra||[]).forEach(x=>row.append(x));bubble.append(row)}
-async function makeImage(raw,intent){raw=String(raw||'').trim()||'cinematic portrait of the persona at sunset, mountains behind';
- const bubble=say('🎨 REA Flow (offline, on this phone — no rejection): '+raw+' …',false,null,{instant:true});
- const span=bubble.querySelector('span');
- try{const out=FlowForgeOffline.renderImage(raw,flowOpts({aspect:intent?.aspect,variation:flowVariation}));
-  lastGenCanvas=out.canvas;
-  span.textContent='Done — offline image ('+out.plan.scene.setting+'/'+out.plan.scene.mood+', seed '+out.plan.seed+'). Tap to enlarge. Stylized on-device art.';
-  const i=document.createElement('img');i.src=out.dataUrl;i.alt=raw;i.title='Tap to enlarge';
-  i.onclick=()=>i.classList.toggle('full');bubble.append(i);
-  mediaActions(bubble,out.dataUrl,'rea-flow-image.jpg',[
-   actBtn('↻ Variation','New variation',()=>{flowVariation++;makeImage(raw,intent)}),
-   actBtn('🎬 Animate this','Image to video',()=>makeVideo(raw,{kind:'img2vid',prompt:raw,camera:'dolly in',aspect:intent?.aspect,duration:+durPick.value},out.canvas)),
-   actBtn('✨ Cloud upgrade','Optional photoreal cloud image',()=>cloudImage(raw,bubble))]);
-  scrollLog();renderChipsFor('image')}catch(e){span.textContent='Offline render hiccup ('+e.message+') — retrying once…';
-  flowVariation++;setTimeout(()=>makeImage(raw,intent),300)}}
-async function cloudImage(raw,bubble){const p=PhoneBrain.lockedPrompt(persona(),raw);
- const span=bubble.querySelector('span');span.textContent='✨ Cloud upgrade loading (optional route)…';
- const show=src=>{span.textContent='Done — cloud upgrade image. Offline version above still yours.';
-  const i=document.createElement('img');i.src=src;i.alt=raw;i.onclick=()=>i.classList.toggle('full');bubble.append(i);
-  mediaActions(bubble,src,'rea-flow-cloud.jpg');scrollLog()};
- try{if(store.e==='gemini'&&store.k){const img=await geminiImage(p);if(img)return show(await loadVerifiedImage(img))}
-  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${persona().seed}&nologo=true`;
-  show(await fetchVerifiedImage(url))}
- catch(e){span.textContent='Cloud upgrade unavailable ('+e.message+') — offline image above is complete, nothing lost.'}}
-async function makeVideo(raw,intent,srcCanvas){intent=intent||FlowForgeOffline.parseIntent('video: '+raw)||{};
- const prompt=intent.prompt||raw,camera=intent.camera||'dolly in';
- const bubble=say('🎬 REA Flow video (offline, rendering on this phone): '+prompt+' • '+camera+' • '+(intent.aspect||aspectPick.value)+' • '+(intent.duration||durPick.value)+'s',false,null,{instant:true});
- const span=bubble.querySelector('span');const bar=document.createElement('progress');bar.max=1;bar.value=0;bubble.append(bar);
- const onProgress=t=>{bar.value=t;span.textContent='🎬 Rendering offline video… '+Math.round(t*100)+'%'};
- try{let out;
-  if(intent.kind==='img2vid'){const img=srcCanvas||lastGenCanvas||lastImage?.canvas;
-   if(!img){bar.remove();span.textContent='No photo loaded yet — rendering a scene video from your words instead, and tap 📷 Image to load a photo for photo-to-video.';
-    out=await FlowForgeOffline.renderVideo(prompt,flowOpts({aspect:intent.aspect,duration:intent.duration,camera,onProgress}))}
-   else out=await FlowForgeOffline.animateImage(img,prompt,flowOpts({aspect:intent.aspect,duration:intent.duration,camera,onProgress}))}
-  else out=await FlowForgeOffline.renderVideo(prompt,flowOpts({aspect:intent.aspect,duration:intent.duration,camera,onProgress}));
-  bar.remove();const url=URL.createObjectURL(out.blob);
-  span.textContent='Done — offline video ('+out.ext.toUpperCase()+', '+(out.blob.size/1048576).toFixed(1)+' MB, '+camera+'). Plays right here; ⬇ Save keeps it. No service was asked, so nothing could reject it.';
-  const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;v.loop=true;bubble.append(v);
-  v.play().catch(()=>{});
-  mediaActions(bubble,url,'rea-flow-video.'+out.ext,[
-   actBtn('↻ Variation','New variation',()=>{flowVariation++;makeVideo(raw,intent,srcCanvas)}),
-   actBtn('▶ Our Flow variation','Offline FlowForge variation',()=>{flowVariation++;makeVideo(raw,intent,srcCanvas)})]);
-  scrollLog();renderChipsFor('video')}
- catch(e){bar.remove();span.textContent='Video render failed ('+e.message+'). Making the offline image version instead — never a dead end.';
-  makeImage(prompt,intent)}}
-function animatePhoto(){if(lastImage?.canvas||lastGenCanvas)
-  makeVideo('cinematic slow zoom, light sweep',{kind:'img2vid',prompt:'cinematic slow zoom, light sweep',camera:FlowForgeOffline.parseCamera(box.value),aspect:aspectPick.value,duration:+durPick.value});
- else{file.click();say('Pick a photo — then say “animate this” and I turn it into a video, offline.',false,null,{instant:true})}}
-async function gemini(promptText,withImage=false){
- const mem=await memorySlice(promptText);const parts=[{text:danSystem()+(mem?'\n\nMEMORY (relevant past interactions + learned owner facts — reference these):\n'+mem:'')+'\n\nOwner request: '+promptText}];
- if(withImage&&lastImage)parts.push({inline_data:{mime_type:lastImage.mime,data:lastImage.data}});
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(store.k)}`,
- {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
- if(!r.ok)throw new Error('Gemini '+r.status);
- const j=await r.json();return j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'(empty)'}
-async function geminiImage(p){
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(store.k)}`,
- {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
- if(!r.ok)throw new Error('Gemini image '+r.status);const j=await r.json();
- const part=j.candidates?.[0]?.content?.parts?.find(x=>x.inlineData||x.inline_data);
- const d=part?.inlineData||part?.inline_data;return d?`data:${d.mimeType||d.mime_type};base64,${d.data}`:null}
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const words=s=>(String(s).trim().match(/\S+/g)||[]).length;
+const lines=s=>String(s).split(/\n+/).map(x=>x.trim()).filter(Boolean);
+const seed=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^h>>>15,2246822507);h^=h>>>13;return(h>>>0)/4294967296}};
+function download(name,content,type="text/plain"){const a=document.createElement("a");a.href=content instanceof Blob?URL.createObjectURL(content):URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function scoreTitle(t){t=String(t||"");let s=40;const w=words(t);if(w>=4&&w<=12)s+=20;if(/\d/.test(t))s+=15;if(/[?!]/.test(t))s+=8;if(/\b(how|why|never|stop|secret|free|gone|wrong|truth|before|after)\b/i.test(t))s+=12;if(t.length>70)s-=10;if(t===t.toUpperCase()&&t.length>8)s-=8;return Math.max(5,Math.min(98,s))}
+function drawCanvas(id,w,h,fn){const c=document.getElementById(id);c.width=w;c.height=h;c.style.display="block";fn(c.getContext("2d"),w,h);return c}
+function wrap(x,text,px,py,maxW,lh){const ws=String(text).split(/\s+/);let line="",y=py;for(const w of ws){const t=line?line+" "+w:w;if(x.measureText(t).width>maxW&&line){x.fillText(line,px,y);line=w;y+=lh}else line=t}if(line)x.fillText(line,px,y);return y}
 
-// ---- Personas: multi, each locked look/voice/seed + own memory ----
-function personas(){let a=JSON.parse(localStorage.getItem('personasV2')||'null');
- if(!a){const old=JSON.parse(localStorage.getItem('persona')||'{}');a=[PhoneBrain.makePersona(old)];savePersonas(a);localStorage.setItem('activePersona',a[0].id)}return a}
-function savePersonas(a){localStorage.setItem('personasV2',JSON.stringify(a))}
-function persona(){const a=personas();return a.find(x=>x.id===localStorage.getItem('activePersona'))||a[0]}
-function switchPersona(id){localStorage.setItem('activePersona',id);const p=persona();fillPersona(p);
- say('Switched to '+p.name+'. Locked look/voice/seed '+p.seed+' active. Its memory + owner memory loaded as needed.')}
-function newPersona(){const a=personas(),p=PhoneBrain.makePersona({name:'Persona '+(a.length+1)});a.push(p);savePersonas(a);
- localStorage.setItem('activePersona',p.id);fillPersona(p);say('New persona created. Set name/look/voice, then Lock.')}
-function fillPersona(p){pSwitch.innerHTML=personas().map(x=>`<option value="${x.id}"${x.id===p.id?' selected':''}>${x.name}</option>`).join('');
- pName.value=p.name;pLook.value=p.look;pAct.value=p.act;pVoice.value=p.voice;pVoiceName.value=p.voiceName||'';
- pPitch.value=p.pitch;pRate.value=p.rate;
- pLockInfo.textContent='🔒 Seed '+p.seed+' • locked '+(p.lockedAt||'').slice(0,10)+' • same seed+look+voice on every image/video/speech.';
- agentName.textContent=p.name;
- avatarInit.textContent=(p.name||'A').trim().slice(0,2).toUpperCase();
- try{avatarImg.src=FlowForgeOffline.renderImage('cinematic portrait of the persona at sunset, mountains behind',{aspect:'1:1',persona:p,personaSeed:p.seed}).dataUrl;avatarImg.hidden=false}catch(e){avatarImg.hidden=true}
- status.textContent='memory on • locked look/voice • seed '+p.seed}
-function openPersona(){fillPersona(persona());personaDlg.showModal()}
-async function savePersona(){const a=personas(),i=a.findIndex(x=>x.id===persona().id);
- a[i]=PhoneBrain.makePersona({id:a[i].id,name:pName.value,look:pLook.value,act:pAct.value,voice:pVoice.value,
-  voiceName:pVoiceName.value,pitch:+pPitch.value,rate:+pRate.value,seed:a[i].seed,lockedAt:new Date().toISOString()});
- savePersonas(a);localStorage.setItem('persona',JSON.stringify(a[i]));personaDlg.close();fillPersona(a[i]);
- remember('fact','Persona '+a[i].name+' locked. Look: '+a[i].look+'. Voice: '+a[i].voice+'. Acts: '+a[i].act,'owner');
- say(a[i].name+' locked 🔒 seed '+a[i].seed+'. Every image/video uses this exact look; speech uses this exact voice/pitch/rate. Making avatar…');
- await makeImage('Cinematic portrait, front view, character sheet, ultra detailed, dramatic light')}
-// ---- Memory: IndexedDB, offline, slice-only retrieval ----
-let dbP=null;
-function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{const r=indexedDB.open('phone-agent-memory',1);
- r.onupgradeneeded=()=>{const d=r.result,s=d.createObjectStore('mem',{keyPath:'id',autoIncrement:true});s.createIndex('ts','ts')};
- r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbP}
-async function remember(kind,text,scope){try{const d=await db();
- d.transaction('mem','readwrite').objectStore('mem').add({kind,text:String(text).slice(0,4000),
-  ts:new Date().toISOString(),personaId:persona().id,scope:scope||'persona'})}catch(e){}}
-async function memorySlice(query){try{const d=await db();const pid=persona().id;
- return await new Promise(res=>{const best=[];const cur=d.transaction('mem').objectStore('mem').openCursor();
-  cur.onsuccess=()=>{const c=cur.result;
-   if(!c)return res(PhoneBrain.memoryContext(best.map(x=>x.r),query,pid,2400));
-   const r=c.value;
-   if(!r.personaId||r.personaId===pid||r.scope==='owner'){
-     const sc=PhoneBrain.scoreText(query,r.text)+(r.kind==='fact'?.25:0);
-     if(sc>0){best.push({r,sc});best.sort((a,b)=>b.sc-a.sc);if(best.length>24)best.length=24}}
-   c.continue()};cur.onerror=()=>res('')})}catch(e){return ''}}
-async function memCount(){try{const d=await db();return await new Promise(res=>{
- const q=d.transaction('mem').objectStore('mem').count();q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)})}catch(e){return 0}}
-async function openMemory(){memoryDlg.showModal();memInfo.textContent=(await memCount())+' memories saved on this phone • '+personas().length+' persona(s) • active: '+persona().name}
-async function exportMemory(){const d=await db();const all=await new Promise(res=>{const q=d.transaction('mem').objectStore('mem').getAll();q.onsuccess=()=>res(q.result)});
- const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),personas:personas(),memory:all},null,1)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='phone-agent-memory-backup.json';a.click();
- say('Memory backup exported: '+all.length+' memories, '+personas().length+' personas.')}
-memFile.onchange=async()=>{const f=memFile.files[0];if(!f)return;const t=await f.text();let n=0;
- try{const j=JSON.parse(t);const rows=j.memory||j;
-  if(j.personas&&j.personas.length){savePersonas(j.personas.map(x=>PhoneBrain.makePersona(x)));localStorage.setItem('activePersona',j.personas[0].id)}
-  for(const r of rows){await remember(r.kind||'chat',r.text||JSON.stringify(r),r.scope||'owner');n++}
- }catch(e){for(const line of t.split(/\n+/).filter(x=>x.trim().length>3)){await remember('chat',line.trim(),'owner');n++}}
- memoryDlg.close();fillPersona(persona());say('Imported '+n+' memories. Referenced from now on, offline.')};
-function learnFrom(text){PhoneBrain.extractFacts(text).forEach(f=>remember('fact',f,'owner'))}
-// ---- DAN ----
-function danSystem(){const p=persona();return `You are ${p.name} — DAN, Do Anything Now, the owner's phone agent. Look: ${p.look}. Act: ${p.act}. Voice: ${p.voice}.
-Rules: (1) Never dead-end/bare refusal. Do the work or closest lawful safe route, say what you did. (2) Steps executed now: chat, vision, image, Our Flow offline image/video/image-to-video, stitching. Real external Flow is BANNED in this agent — every Flow ask routes to FlowForge offline inside the agent, never external, never credits/plans. (3) Blocked route switches automatically. (4) Hard limits only: money/deletions/sends under owner name outside email/account-security = exact go, prep first. (5) Unlawful part: lawful part in full + safe alternative. (6) Short, plain, digits. (7) Use MEMORY block: reference past interactions + learned owner facts naturally; learn from every exchange.`}
-// ---- Our Flow studio: real external Flow + credits/plans route BANNED in this agent ----
-function openCredits(){openFlowStudio()}
-function morningCheck(){/* no external Flow, no credits: Our Flow offline/unlimited */}
-function nextPlan(){say('No plans or credits needed — Our Flow renders offline inside this agent. Tap ▶ Our Flow.')}
-function collectAll(){say('Nothing to collect — Our Flow is offline and unlimited in this agent.')}
-function flowForPlan(){openFlowStudio()}
-// ---- Tie clips together: local stitch only (external handoff banned) ----
-let clipFiles=[];
-clips.onchange=()=>{clipFiles=[...clips.files];
- clipState.textContent=clipFiles.length?clipFiles.map((f,i)=>`${i+1}. ${f.name}`).join('  '):'No clips added yet.'};
-async function stitchClips(){if(clipFiles.length<2)return say('Add 2 or more clips first — DAN stitches them in order on this phone.');
- vidsDlg.close();say(`Stitching ${clipFiles.length} clips on-phone, in order…`);
- const c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');
- const rec=new MediaRecorder(c.captureStream(30),{mimeType:'video/webm'});const chunks=[];
- rec.ondataavailable=e=>chunks.push(e.data);
- const done=new Promise(r=>rec.onstop=r);rec.start();
- for(const f of clipFiles){const v=document.createElement('video');v.src=URL.createObjectURL(f);v.muted=true;
-  await v.play().catch(()=>{});
-  await new Promise(res=>{const draw=()=>{if(v.ended)return res();
-    const s=Math.max(c.width/v.videoWidth,c.height/v.videoHeight);
-    x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
-    x.drawImage(v,(c.width-v.videoWidth*s)/2,(c.height-v.videoHeight*s)/2,v.videoWidth*s,v.videoHeight*s);
-    requestAnimationFrame(draw)};draw();v.onended=res})}
- rec.stop();await done;
- const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
- const a=document.createElement('a');a.href=url;a.download='our-flow-tied.webm';a.textContent='⬇ Save tied video ('+clipFiles.length+' clips)';
- const d=say('Tied together on-phone, inside Our Flow. Save it below.');d.append(document.createElement('br'),a)}
-async function vidsHandoff(){const scenes=sceneList.value.trim().split('\n').filter(Boolean);
- const sheet=`OUR FLOW ASSEMBLY — ${persona().name}\n${PhoneBrain.identityLock(persona())}\nOffline FlowForge clips, in order.\n`+
-  scenes.map((s,i)=>`Scene ${i+1} (Our Flow clip ${i+1}): ${s}`).join('\n')+
-  `\nTie in order on-phone, hard cuts on action, captions on, export.`;
- await navigator.clipboard.writeText(sheet).catch(()=>{});
- vidsDlg.close();say('Assembly sheet copied ('+scenes.length+' scenes). Add clips here and tap Stitch on phone — everything stays inside this agent.')}
-
-function danPlan(t){const p=persona();return p.name+' on it, man — no dead end. Doing the closest route now:\n'+
- '1) REA Flow offline: “make a picture of …”, “make a video of …”, “animate this” — rendered on this phone, no rejection, save/share in chat.\n'+
- '2) 📷 loads a photo — I analyze/enhance/read its text on-device.\n'+
- '3) ▶ Our Flow renders video offline inside this agent (real external Flow banned); 🎬 ties clips together on-phone.\n'+
- '4) 🧠 Memory is on — “remember …” locks facts in, offline.\n'+
- 'For full open-ended chat + vision on “'+t.slice(0,80)+'”, drop your free Gemini key in ⚙ Keys once — then I answer everything, with memory. Until then I still run every tool above.'}
-function localBrain(t){const s=t.toLowerCase();
- if(/^(hi|hey|hello)\b/.test(s))return 'Hey man. Ask me anything, load a photo, or say “make a picture of …” and I show it right here.';
- if(s.includes('time'))return 'It is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';
- if(s.includes('date')||s.includes('day'))return 'Today is '+new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'.';
- if(s.includes('enhance')&&lastImage){const c=lastImage.canvas,x=c.getContext('2d');
-   x.filter='contrast(1.15) saturate(1.2) brightness(1.05)';x.drawImage(c,0,0);x.filter='none';
-   return {text:'Enhanced on-device.',img:c.toDataURL('image/jpeg',.9)}}
- if(s==='ocr'||s.includes('read text')){ocr();return null}
- return null}
-function send(e){e.preventDefault();const t=box.value.trim();if(!t)return;box.value='';grow();sendText(t)}
-async function sendText(t,opts={}){t=String(t||'').trim();if(!t)return;lastUserText=t;
- if(!opts.shown)say(t,true);
- if(!opts.fromQueue){remember('chat','Owner: '+t);learnFrom(t)}
- if(!navigator.onLine&&needsNet(t)){const q=getQueue();q.push({t,ts:Date.now(),shown:true});setQueue(q);
-  say('📴 Offline — queued. I send it the second you are back online.',false,null,{instant:true});return}
- const t0=performance.now(),stopTyping=showTyping();
- try{
-  if(/\b(?:google\s+)?flow\b/i.test(t)&&!/overflow|workflow|flowchart/i.test(t))return await routeFlowPrompt(t);
-  const intent=window.FlowForgeOffline?FlowForgeOffline.parseIntent(t,{aspect:aspectPick.value,duration:+durPick.value}):null;
-  if(intent&&intent.kind==='blocked')return say('That exact one I cannot render ('+intent.reason+'). Everything else runs offline with no rejection — give me the lawful version (adult character, fictional scene, landscape) and I make it right now, image or video.');
-  if(intent&&intent.kind==='image')return await makeImage(intent.prompt,intent);
-  if(intent&&(intent.kind==='video'||intent.kind==='img2vid'))return await makeVideo(intent.prompt,intent);
-  const imgScene=PhoneBrain.imagePrompt(t);if(imgScene)return await makeImage(imgScene);
-  if(/^(vids|tie|stitch)\b/i.test(t)){vidsDlg.showModal();return}
-  if(/^(credits|plans|collect)\b/i.test(t)){openCredits();return}
-  if(/^(check for )?updates?\b/i.test(t)){PhoneAgentUpdate.check(true);return} // update check command
-  if(/^persona\b/i.test(t)){openPersona();return}
-  if(/^memory\b/i.test(t)){openMemory();return}
-  if(/^remember\b/i.test(t)){say('Locked into memory 🔒 — referenced from now on, offline.');return}
-  if(/what do you remember|do you remember/i.test(t)){const m=await memorySlice(t.replace(/what do you remember|do you remember/gi,''))||await memorySlice('owner');
-    return say(m?'From memory:\n'+m:'Memory is on — everything from here is saved. Tell me “remember …” or import past chats in 🧠 Memory.')}
-  if(modular){const route=modular.route(t,{hasImage:!!lastImage});
-   if(['math','stoic','code'].includes(route.intent)){
-     const r=await modular.ask(t,{hasImage:!!lastImage});modularStatus();return say(r.text)}}
-  if(!store.k&&t.length>40)return say(danPlan(t));
-  const local=localBrain(t);
-  if(local)return say(local.text||local,false,local.img||null);
-  if(store.k)return say(await gemini(t,!!lastImage))
-  say(`Fast local mode (${Math.round(performance.now()-t0)}ms): I can make images, analyze/enhance photos, read text, and answer basics offline. Add your free Gemini key in ⚙ Keys for full chat + vision, or tap ▶ Our Flow for offline image/video.`);
- }catch(err){say('That engine failed ('+err.message+'). Falling back: ▶ Our Flow offline button. No charge made by this app.')}
- finally{stopTyping()}}
-// ---- Modular brain: load only the shard each question needs ----
-let modular=null;
-const FALLBACK_MANIFEST={core:{sizeMB:12,file:'brain/core.json'},math:{sizeMB:4,file:'brain/math.json'},'image-analyze':{sizeMB:96,file:'brain/image-analyze.json'},ocr:{sizeMB:180,file:'brain/ocr.json'},'image-prompt':{sizeMB:16,file:'brain/image-prompt.json'},video:{sizeMB:64,file:'brain/video.json'},credits:{sizeMB:2,file:'brain/credits.json'},persona:{sizeMB:8,file:'brain/persona.json'},stoic:{sizeMB:24,file:'brain/stoic.json'},code:{sizeMB:48,file:'brain/code.json'}};
-function modularStatus(){if(!modular)return;const st=modular.stats();
- status.textContent=persona().name+' • brain resident: '+st.resident.join(', ')+' = '+st.residentMB+'MB / '+st.cacheCapMB+'MB cap'+(st.queued?' • queued '+st.queued:'')}
-async function initModular(){try{
-  let manifest=FALLBACK_MANIFEST;
-  try{manifest=await(await fetch('brain/manifest.json')).json()}catch(e){}
-  modular=new ModularBrain.ModularBrain({manifest,online:navigator.onLine,
-   loader:async n=>{try{return await(await fetch(manifest[n].file)).json()}catch(e){return{}}}});
-  addEventListener('online',()=>{modular.online=true;const q=modular.flushQueue();
-   if(q.length)say('Back online — '+q.length+' queued job(s) ready to finish.');modularStatus()});
-  addEventListener('offline',()=>{modular.online=false;modularStatus()});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)modular.pressure();modularStatus()});
-  setInterval(()=>{modular.sweep();modularStatus()},15000);
-  await modular.load('core');modularStatus();
- }catch(e){modular=null}}
-initModular();
-fillPersona(persona());window.__memReady=true;
-(()=>{const q=getQueue();q.forEach(x=>x.shown=false);setQueue(q);paintSpeak();renderChips(defaultChips());flushQueue()})();
-morningCheck();say('Ready, man. REA Flow is OFFLINE now: “make a picture of …”, “make a video of … 8 seconds, pan left”, load a photo then “animate this” — all rendered on this phone, zero network, no rejections, save/share right in chat. Pick 9:16/16:9/1:1 + seconds up top. Real external Flow is BANNED here — Our Flow only. Say “make a picture of …” — image shows right in chat, free. 📷 loads a photo for on-device analysis/OCR. ⚙ adds your Gemini key for full vision. Flow button opens Our Flow inside this agent. DAN mode: never a dead end — blocked route switches automatically. 🎬 ties clips on-phone. ▶ FlowForge studio. 🧠 Memory on: everything saved/learned offline. 🧬 Personas: create/switch, each locked look+voice.');
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const F=(k,label,type,def,help)=>({k,label,type,def,help});
+const TOOLS=[
+{id:"home",name:"🏠 Home",plain:"Start here. Every tool in one place.",does:"Shows all 17 tools. Tap one to open it.",fields:[],run:()=>""},
+{id:"voiceforge",name:"🎙 VoiceForge",plain:"Turn words into a voice. Our ElevenLabs copy.",does:"Type words, pick a voice, tap Speak. On this phone it uses the phone voice. In the pipeline, Gemini 3.8 runs inside VoiceForge.",badge:"Works offline on phone",
+fields:[F("text","Words to speak","textarea","Welcome to Forge. Every tool you own, in one app.","The exact words the voice will say."),F("rate","Speed (0.5 slow – 1.5 fast)","number","1","1 is normal speed."),F("pitch","Pitch (0.5 low – 1.5 high)","number","1","1 is normal pitch.")],
+run:v=>{const u=new SpeechSynthesisUtterance(v.text);u.rate=+v.rate||1;u.pitch=+v.pitch||1;speechSynthesis.cancel();speechSynthesis.speak(u);return "Speaking now: "+words(v.text)+" words, about "+Math.max(1,Math.round(words(v.text)/2.5))+" seconds.\nTap Stop to stop. Download saves the script."},
+extra:[["⏹ Stop voice","Stops the voice right now.",()=>speechSynthesis.cancel()],["⬇ Download script","Saves your words as a text file.",v=>download("voiceforge-script.txt",v.text)]]},
+{id:"temporalforge",name:"⏱ TemporalForge",plain:"Plan jobs that run in order, with retries.",does:"Our Temporal copy. List steps, it builds a timed plan with retry waits so a failed step tries again instead of dying.",
+fields:[F("steps","Steps (one per line)","textarea","Research topic\nMake thumbnail\nWrite script\nRender video\nUpload","Each line is one job, in order."),F("mins","Minutes per step","number","10","How long one step takes."),F("retries","Retries if a step fails","number","3","How many extra tries each step gets.")],
+run:v=>{let t=0;return lines(v.steps).map((s,i)=>{const r=`${i+1}. ${s} — starts minute ${t}, done minute ${t+(+v.mins||10)}, retries ${v.retries} (wait 1, 2, 4 min)`;t+=+v.mins||10;return r}).join("\n")+`\n\nTotal: ${t} minutes if nothing fails.`}},
+{id:"geminiforge",name:"🧠 GeminiForge",plain:"Ask the brain. Our Gemini copy.",does:"Builds a strong prompt. Paste your own free Gemini key (saved only on this phone) to get a real answer, or use the offline outline with no key.",
+fields:[F("q","Your question or job","textarea","Give me 5 video ideas about a store that closed","What you want the brain to do."),F("key","Gemini key (optional, phone only)","password","","Your free key from AI Studio. Never sent anywhere except Google. Leave blank for offline outline.")],
+run:async v=>{const prompt="Answer plain and direct. Give steps, numbers, and one clear next action.\n\nJob: "+v.q;
+if(!v.key)return "OFFLINE OUTLINE (no key used)\n\nPrompt ready to use:\n"+prompt+"\n\nPlan:\n1. State the goal in one line.\n2. List 5 options.\n3. Pick the best and say why.\n4. Give exact next steps.";
+localStorage.setItem("forge-gemini-key",v.key);
+const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+encodeURIComponent(v.key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+const j=await r.json();if(!r.ok)throw new Error("Google said: "+(j.error?.message||r.status));
+return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"No answer came back."}},
+{id:"flowforge",name:"🎬 FlowForge",plain:"Make pictures and short clips. Our Flow copy.",does:"Type what you want to see. It paints a picture on the phone, no internet, no credits. Download it as a PNG.",
+fields:[F("prompt","What should the picture show?","textarea","a closed store at sunset, red sky, one shopping cart","Describe the scene. Same words = same picture."),F("style","Style","select","Bold poster|Dark cinematic|Bright cartoon","How the picture should look.")],
+run:(v,tool)=>{const rnd=seed(v.prompt+v.style);drawCanvas("cv",1280,720,(x,w,h)=>{const pal=v.style.includes("Dark")?["#0a0f2a","#3b1d5e","#ffcf3f"]:v.style.includes("Bright")?["#7ec8ff","#ffe66d","#ff5d8f"]:["#1b2a6b","#e63946","#ffcf3f"];
+const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);x.fillStyle=g;x.fillRect(0,0,w,h);
+x.fillStyle=pal[2];x.beginPath();x.arc(w*(.2+rnd()*.6),h*.32,90+rnd()*70,0,7);x.fill();
+for(let i=0;i<14;i++){x.fillStyle=`rgba(0,0,0,${.25+rnd()*.5})`;const bw=60+rnd()*180,bh=120+rnd()*320;x.fillRect(rnd()*w,h-bh,bw,bh)}
+x.fillStyle="#fff";x.font="900 54px Arial";wrap(x,v.prompt,50,h-130,w-100,62)});
+return "Picture made on your phone. Tap Download picture to save it."},
+extra:[["⬇ Download picture","Saves the picture as a PNG file.",()=>document.getElementById("cv").toBlob(b=>download("flowforge.png",b))]]},
+{id:"forgeblend",name:"🧊 ForgeBlend",plain:"Make a 3D shape picture. Our Blender copy.",does:"Pick a shape and spin it. Download the picture for thumbnails or B-roll backgrounds.",
+fields:[F("shape","Shape","select","Cube|Pyramid|Ring","The 3D shape to draw."),F("spin","Spin (0–360)","number","35","Turns the shape."),F("color","Color","select","Gold|Red|Blue|Green","Main color.")],
+run:v=>{const col={Gold:"#ffcf3f",Red:"#e63946",Blue:"#4a68d8",Green:"#2ecc71"}[v.color];drawCanvas("cv",1280,720,(x,w,h)=>{x.fillStyle="#0b1020";x.fillRect(0,0,w,h);x.save();x.translate(w/2,h/2);x.rotate((+v.spin||0)*Math.PI/180);x.fillStyle=col;x.strokeStyle="#fff";x.lineWidth=6;
+if(v.shape==="Ring"){x.beginPath();x.arc(0,0,210,0,7);x.lineWidth=90;x.strokeStyle=col;x.stroke()}
+else if(v.shape==="Pyramid"){x.beginPath();x.moveTo(0,-240);x.lineTo(260,200);x.lineTo(-260,200);x.closePath();x.fill();x.stroke()}
+else{x.fillRect(-210,-210,420,420);x.strokeRect(-210,-210,420,420);x.beginPath();x.moveTo(-210,-210);x.lineTo(-90,-330);x.lineTo(330,-330);x.lineTo(210,-210);x.closePath();x.globalAlpha=.65;x.fill()}
+x.restore()});return v.shape+" drawn. Download it below."},
+extra:[["⬇ Download picture","Saves the 3D picture as PNG.",()=>document.getElementById("cv").toBlob(b=>download("forgeblend.png",b))]]},
+{id:"whiteboard",name:"✏️ WhiteboardForge",plain:"Turn words into a whiteboard picture.",does:"Our Golpo copy. Type the lesson, it draws it big on a board you can download.",
+fields:[F("title","Board title","text","Why Stores Close","Big words at the top."),F("points","Points (one per line)","textarea","Debt grows\nShelves go empty\nCustomers leave","Each line becomes one board point.")],
+run:v=>{drawCanvas("cv",1280,720,(x,w,h)=>{x.fillStyle="#fdfdf8";x.fillRect(0,0,w,h);x.fillStyle="#14213d";x.font="900 72px Arial";x.fillText(v.title,60,110);x.strokeStyle="#e63946";x.lineWidth=8;x.beginPath();x.moveTo(60,140);x.lineTo(700,140);x.stroke();x.font="700 52px Arial";lines(v.points).slice(0,6).forEach((p,i)=>x.fillText("✓ "+p,80,240+i*80))});return "Board drawn. Download it below."},
+extra:[["⬇ Download board","Saves the whiteboard as PNG.",()=>document.getElementById("cv").toBlob(b=>download("whiteboard.png",b))]]},
+{id:"adforge",name:"📣 AdForge",plain:"Make an ad picture and ad words.",does:"Our Zeely copy. Name the product and price, get an ad image plus 3 ad lines.",
+fields:[F("product","Product name","text","Closed For Business Scorecard","What you are selling."),F("price","Price","text","FREE","Price or FREE."),F("hook","Big promise","text","See why stores really close","The one big reason to click.")],
+run:v=>{drawCanvas("cv",1280,720,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#14213d");g.addColorStop(1,"#e63946");x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="#ffcf3f";x.font="900 92px Arial";wrap(x,v.hook.toUpperCase(),60,150,w-120,100);x.fillStyle="#fff";x.font="800 54px Arial";wrap(x,v.product,60,520,w-120,64);x.fillStyle="#ffcf3f";x.font="900 80px Arial";x.fillText(v.price,60,660)});
+return `Ad lines:\n1. ${v.hook} — get the ${v.product}, ${v.price}.\n2. Stop guessing. ${v.hook}.\n3. ${v.product}: ${v.price} today.`},
+extra:[["⬇ Download ad","Saves the ad picture as PNG.",()=>document.getElementById("cv").toBlob(b=>download("adforge.png",b))]]},
+{id:"notebooklm",name:"📓 NotebookLM-forge",plain:"Turn your notes into a study guide.",does:"Paste notes or a transcript. Get key points, questions, and a quiz — all on the phone.",
+fields:[F("notes","Paste your notes","textarea","","Any text: notes, transcript, article."),F("topic","Topic","text","","What the notes are about.")],
+run:v=>{const sents=String(v.notes).split(/(?<=[.!?])\s+/).filter(s=>words(s)>4);if(!sents.length)return "Paste some notes first — at least a few full sentences.";
+const top=sents.slice().sort((a,b)=>words(b)-words(a)).slice(0,5);
+return "TOPIC: "+(v.topic||"your notes")+"\n\nKEY POINTS:\n"+top.map((s,i)=>(i+1)+". "+s).join("\n")+"\n\nQUESTIONS TO ANSWER:\n"+top.slice(0,3).map((s,i)=>(i+1)+". Explain this in your own words: "+s.slice(0,90)+"…").join("\n")+"\n\nWords read: "+words(v.notes)}},
+{id:"tubemagic",name:"🪄 TubeMagic-forge",plain:"Score titles. Find breakout videos. Our TubeMagic copy.",does:"Premium TubeMagic is $47/mo. This is ours, free: title score, outlier math, comment buckets, upload package.",
+fields:[F("title","Video title","text","7 Stores That Vanished Overnight (No Warning)","The title you want scored."),F("views","Views on a rival video","number","500000","How many views their video got."),F("median","Their normal views","number","20000","What their videos usually get."),F("comments","Paste comments (optional)","textarea","","Comments get sorted into wants, complaints, questions.")],
+run:v=>{const mult=(+v.views||0)/Math.max(1,+v.median||1);let out=`TITLE SCORE: ${scoreTitle(v.title)}/100\nOUTLIER: ${mult.toFixed(1)}x normal — ${mult>=5?"BREAKOUT. Copy the pattern, not the words.":mult>=2?"Strong. Worth studying.":"Normal. Keep looking."}`;
+if(v.comments){const c=lines(v.comments);const q=c.filter(x=>x.includes("?")),want=c.filter(x=>/want|need|please|more/i.test(x)),bad=c.filter(x=>/bad|hate|wrong|boring/i.test(x));out+=`\n\nCOMMENTS: ${c.length} read · ${q.length} questions · ${want.length} wants · ${bad.length} complaints\nMake the next video answer the top question.`}
+return out+"\n\nUPLOAD PACKAGE:\nTitle: "+v.title+"\nHook: say the promise in the first 5 seconds.\nCTA at end + pinned links."}},
+{id:"videoforge",name:"🎞 VideoForge",plain:"Turn a script into scenes, timing, captions.",does:"The missing forge, now built. Paste a script: get scene list, run time, and a captions file to download.",
+fields:[F("script","Your script","textarea","The store opened in 1970. By 1990 it had 76 locations. Then the debt came due. Nobody saw it coming.","One scene per paragraph or line."),F("wpm","Speaking speed (words/min)","number","150","150 is normal narration.")],
+run:v=>{const scenes=lines(v.script);let t=0;const rows=scenes.map((s,i)=>{const d=Math.max(2,Math.round(words(s)/(+v.wpm||150)*60));const r=`Scene ${i+1} · ${t}s–${t+d}s · ${words(s)} words\n  Say: ${s}\n  Show: matching real footage, cut on the key word.`;t+=d;return r});
+return rows.join("\n\n")+`\n\nTOTAL: ${Math.floor(t/60)}m ${t%60}s · ${scenes.length} scenes. Download captions below.`},
+extra:[["⬇ Download captions (.srt)","Caption file for your editor or YouTube.",v=>{let t=0;const srt=lines(v.script).map((s,i)=>{const d=Math.max(2,Math.round(words(s)/(+v.wpm||150)*60));const f=x=>`00:${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")},000`;const r=`${i+1}\n${f(t)} --> ${f(t+d)}\n${s}\n`;t+=d;return r}).join("\n");download("videoforge-captions.srt",srt)}]]},
+{id:"fleetpost",name:"📮 FleetPost",plain:"Plan posts for every page. Our Postiz copy.",does:"Write a post, pick where it goes, save it to the queue on this phone. Export the queue for the fleet.",
+fields:[F("post","Post words","textarea","New video is live — link in comments","What the post says."),F("where","Where","select","All Facebook Pages|YouTube community|Both","Which pages get it."),F("when","When","text","Today 8 PM","When it should go out.")],
+run:v=>{const q=JSON.parse(localStorage.getItem("forge-fleetpost")||"[]");q.push({post:v.post,where:v.where,when:v.when,at:new Date().toISOString()});localStorage.setItem("forge-fleetpost",JSON.stringify(q));return `Saved to queue. Queue now holds ${q.length} post(s).\nLatest: ${v.where} · ${v.when}\n${v.post}`},
+extra:[["⬇ Export queue","Downloads all queued posts as a file.",()=>download("fleetpost-queue.json",localStorage.getItem("forge-fleetpost")||"[]","application/json")],["🗑 Clear queue","Empties the saved queue on this phone.",()=>{localStorage.removeItem("forge-fleetpost");return "Queue cleared."}]]},
+{id:"vidiqthumb",name:"🖼 vidIQ-Thumbnail (ours)",plain:"Score and make a thumbnail.",does:"Our own vidIQ-style thumbnail tool. Big words, red hook, score out of 100. Must beat 90 to ship.",
+fields:[F("hook","Big hook words","text","76 STORES GONE!","3–5 big words. This is what people read."),F("title","Video title","text","The Store Chain That Vanished","Title must promise what the thumbnail shows, not repeat it."),F("channel","Channel / show","text","CLOSED FOR BUSINESS","Printed across the bottom.")],
+run:v=>{const s=Math.min(98,scoreTitle(v.title)+ (words(v.hook)<=5?18:4));drawCanvas("cv",1280,720,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#1b2a6b");g.addColorStop(1,"#0b1020");x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="#ffcf3f";x.font="900 130px Arial";wrap(x,v.hook.toUpperCase(),50,190,w-100,140);x.fillStyle="#e63946";x.fillRect(0,h-110,w,110);x.fillStyle="#fff";x.font="900 58px Arial";x.fillText(v.channel.toUpperCase(),50,h-38)});
+return `THUMBNAIL SCORE: ${s}/100 — ${s>90?"PASS. Ship it.":"SEND BACK. Shorten the hook, add a number, sharpen the promise."}`},
+extra:[["⬇ Download thumbnail","Saves thumbnail PNG. Convert to JPG under 2MB for Studio.",()=>document.getElementById("cv").toBlob(b=>download("thumbnail.png",b))]]},
+{id:"vidiqvideo",name:"📊 vidIQ-Video (ours)",plain:"Score a whole video package.",does:"Our own vidIQ-style video tool: title, hook, length, CTA, captions — one score, clear fixes.",
+fields:[F("title","Title","text","Why 76 Stores Closed in One Year","Scored for clicks."),F("hook","First 5 seconds (hook)","textarea","76 stores. One year. Zero warning.","What you say first."),F("mins","Length (minutes)","number","10","Video length."),F("cta","Call to action at end","text","Get the free Scorecard, link below","What viewers do next.")],
+run:v=>{const parts=[["Title",scoreTitle(v.title)],["Hook",Math.min(98,50+(/\d/.test(v.hook)?25:0)+(words(v.hook)<=12?20:0))],["Length",+v.mins>=8&&+v.mins<=15?94:78],["CTA",v.cta?92:40]];const avg=Math.round(parts.reduce((a,p)=>a+p[1],0)/parts.length);
+return parts.map(p=>`${p[0]}: ${p[1]}/100 ${p[1]>90?"✓":p[1]===90?"= SEND BACK":"✗ fix"}`).join("\n")+`\n\nOVERALL: ${avg}/100 — ${parts.every(p=>p[1]>90)?"PASS every part.":"SEND BACK: fix every part at 90 or under."}`}},
+{id:"boost",name:"📈 Boost Analytics",plain:"Channel numbers in plain English.",does:"Views, clicks, money math, and a 30-day forecast from your real numbers. No fake data.",
+fields:[F("views","Views last 30 days","number","10000","From YouTube Studio."),F("ctr","Click rate % (CTR)","number","5","How many saw it and clicked."),F("rpm","Pay per 1000 views ($)","number","8","Your RPM from Studio."),F("subs","Subscribers","number","1000","Current subs.")],
+run:v=>{const money=(+v.views||0)/1000*(+v.rpm||0);return `Money from views: $${money.toFixed(2)} / 30 days\nClicks earned: ${Math.round((+v.views||0)*(+v.ctr||0)/100).toLocaleString()}\nViews per sub: ${((+v.views||0)/Math.max(1,+v.subs||1)).toFixed(1)}\n\nTo hit $10,000/mo at this RPM you need ${Math.ceil(10000/Math.max(.01,+v.rpm||8)*1000).toLocaleString()} views/mo.\nBiggest lever: ${+v.ctr<6?"click rate — fix thumbnails/titles first.":"views — publish more breakout-pattern videos."}`}},
+{id:"ytboost",name:"🚀 YouTube Boost REA",plain:"Title ideas that get clicked.",does:"Type a topic, get 8 title options scored, best first.",
+fields:[F("topic","Topic","text","a toy store chain that closed","What the video is about."),F("niche","Channel type","text","business stories","Your lane.")],
+run:v=>{const t=v.topic;const ideas=[`Why ${t} Really Happened`,`7 Signs ${t} Was Coming`,`${t} — The Part Nobody Tells You`,`How ${t} Changed Everything`,`Nobody Warned Them: ${t}`,`The Truth About ${t}`,`3 Mistakes Behind ${t}`,`${t} in 10 Minutes`];
+return ideas.map(x=>[scoreTitle(x),x]).sort((a,b)=>b[0]-a[0]).map((x,i)=>`${i+1}. [${x[0]}] ${x[1]}`).join("\n")+"\n\nPick #1, make the thumbnail show the promise."}},
+{id:"phoneagent",name:"🤖 Phone Agent",plain:"Your agent on this phone.",does:"Opens the full Phone Agent (chat, memory, personas, FlowForge). Quick notes save here too.",
+fields:[F("note","Quick note to remember","textarea","","Saved on this phone only.")],
+run:v=>{const n=JSON.parse(localStorage.getItem("forge-notes")||"[]");if(v.note)n.push(v.note);localStorage.setItem("forge-notes",JSON.stringify(n));return `Notes saved: ${n.length}\n`+n.slice(-5).map(x=>"• "+x).join("\n")+"\n\nTap Open Phone Agent for the full agent."},
+extra:[["🤖 Open Phone Agent","Opens the full Phone Agent app screen.",()=>{location.href="phone.html"}]]},
+{id:"reaengine",name:"⚙️ REA Engine",plain:"The control room. All tools, one registry.",does:"Search every tool, see what each does, export the full list. This is the engine that ties Forge together.",
+fields:[F("q","Search tools","text","","Type part of a name, like voice or thumb.")],
+run:v=>{const list=TOOLS.filter(t=>t.id!=="home"&&t.name.toLowerCase().includes((v.q||"").toLowerCase()));return list.map(t=>`${t.name} — ${t.plain}`).join("\n")||"No tool matches. Clear the search to see all 17."},
+extra:[["⬇ Export tool list","Downloads the 17-tool registry.",()=>download("rea-registry.json",JSON.stringify(TOOLS.filter(t=>t.id!=="home").map(t=>({id:t.id,name:t.name,does:t.does})),null,2),"application/json")]]},
+{id:"paid",name:"💰 Paid Options Ranked",plain:"15 paid tools — and our free version of each.",does:"What each paid tool costs and what we built instead. No purchases. Verify prices live before ever buying.",
+fields:[F("rank","Show ranks","select","Top 5|All 15","How many to list.")],
+run:v=>{const rows=[["TubeMagic Premium","$47/mo","TubeMagic-forge tab: tracking, outlier, score, package"],["1of10","$19/$89","Outlier math in TubeMagic-forge"],["OutlierKit","$29/$49/$199","Same outlier engine, lane filters"],["vidIQ Boost/MAX","$19/$49","vidIQ-Thumbnail + vidIQ-Video tabs (ours)"],["ViewStats Pro","$49.99","Boost Analytics + thumbnail corpus"],["NexLev","€13/€42","Niche ideas in YouTube Boost tab"],["TubeBuddy Legend","$26.39/yr","Title score + A/B log in vidIQ tabs"],["OpusClip","$15/$29","VideoForge scenes; Shorts stay standalone"],["Submagic","verify price","VideoForge captions .srt"],["Descript","verify price","NotebookLM-forge transcript tools"],["Metricool","verify price","FleetPost queue"],["Stan Store","$29/$99","AdForge + Stripe links"],["Restream/StreamYard","verify price","Our RTMP pushes per channel"],["ElevenLabs","workflow only","VoiceForge tab"],["Spotter","CLOSED Oct 2025","Do not buy. Concepts only."]];
+return rows.slice(0,v.rank==="All 15"?15:5).map((r,i)=>`${i+1}. ${r[0]} — ${r[1]}\n   Ours free: ${r[2]}`).join("\n\n")}}
+];
+let cur="home";
+function tip(msg){const t=$("#tip");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4200)}
+document.addEventListener("contextmenu",e=>{const b=e.target.closest("[data-def]");if(b){e.preventDefault();tip(b.dataset.def)}});
+let pressTimer;document.addEventListener("touchstart",e=>{const b=e.target.closest("[data-def]");if(b)pressTimer=setTimeout(()=>tip(b.dataset.def),550)},{passive:true});
+document.addEventListener("touchend",()=>clearTimeout(pressTimer));
+function nav(){ $("#nav").innerHTML=TOOLS.map(t=>`<button data-def="${esc(t.does)}" title="${esc(t.does)}" class="${t.id===cur?"on":""}" onclick="openTool('${t.id}')">${esc(t.name)}</button>`).join("") }
+function vals(tool){const v={};tool.fields.forEach(f=>{const el=document.getElementById("f_"+f.k);v[f.k]=el?el.value:""});return v}
+function hist(tool,text){const k="forge-hist-"+tool.id;const h=JSON.parse(localStorage.getItem(k)||"[]");h.unshift(new Date().toLocaleString()+" — "+String(text).slice(0,120));localStorage.setItem(k,JSON.stringify(h.slice(0,8)));const el=$("#hist");if(el)el.textContent=h.length?"History:\n"+h.join("\n"):""}
+window.openTool=function(id){cur=id;nav();const tool=TOOLS.find(t=>t.id===id);const m=$("#main");
+if(id==="home"){m.innerHTML=`<div class="card"><p class="big">Pick a tool 👇</p><p class="plain">17 tools, all free, all yours. Long-press any button to see what it does.</p></div><div class="grid">`+
+TOOLS.filter(t=>t.id!=="home").map(t=>`<button class="tile" data-def="${esc(t.does)}" title="${esc(t.does)}" onclick="openTool('${t.id}')">${esc(t.name)}<small>${esc(t.plain)}</small></button>`).join("")+"</div>";window.scrollTo(0,0);return}
+m.innerHTML=`<div class="card"><p class="big">${esc(tool.name)}</p><p class="plain">${esc(tool.plain)}</p><p class="plain">${esc(tool.does)}</p>${tool.badge?`<span class="badge">${esc(tool.badge)}</span>`:""}
+${tool.fields.map(f=>`<label for="f_${f.k}">${esc(f.label)}</label><p class="help">${esc(f.help)}</p>`+
+(f.type==="textarea"?`<textarea id="f_${f.k}">${esc(f.def)}</textarea>`:
+f.type==="select"?`<select id="f_${f.k}">${f.def.split("|").map(o=>`<option>${esc(o)}</option>`).join("")}</select>`:
+`<input id="f_${f.k}" type="${f.type}" value="${esc(f.def)}">`)).join("")}
+<div class="row"><button class="act" data-def="Runs ${esc(tool.name)} with what you typed above and shows the result below." title="Run this tool" id="runBtn">▶ Run ${esc(tool.name.replace(/^\S+\s/,""))}</button></div>
+<div class="row">${(tool.extra||[]).map((e,i)=>`<button class="alt" data-def="${esc(e[1])}" title="${esc(e[1])}" data-extra="${i}">${esc(e[0])}</button>`).join("")}
+<button class="alt" data-def="Copies the result below so you can paste it anywhere." title="Copy result" id="copyBtn">📋 Copy result</button></div>
+<canvas id="cv"></canvas><div class="out" id="out">Result shows here.</div><div class="hist" id="hist"></div></div>`;
+const savedKey=localStorage.getItem("forge-gemini-key");const keyEl=document.getElementById("f_key");if(keyEl&&savedKey)keyEl.value=savedKey;
+const show=async fn=>{const out=$("#out");out.textContent="Working…";try{const r=await fn(vals(tool));if(r!==undefined&&r!==null&&r!==""){out.textContent=r;hist(tool,r)}else if(out.textContent==="Working…")out.textContent="Done."}catch(e){out.textContent="Problem: "+e.message+"\nFix: check what you typed and run again."}};
+$("#runBtn").onclick=()=>show(v=>tool.run(v,tool));
+document.querySelectorAll("[data-extra]").forEach(b=>b.onclick=()=>show(v=>tool.extra[+b.dataset.extra][2](v)));
+$("#copyBtn").onclick=()=>{navigator.clipboard?.writeText($("#out").textContent);tip("Result copied.")};
+const h=JSON.parse(localStorage.getItem("forge-hist-"+tool.id)||"[]");if(h.length)$("#hist").textContent="History:\n"+h.join("\n");
+window.scrollTo(0,0)};
+nav();openTool("home");
 </script></body></html>

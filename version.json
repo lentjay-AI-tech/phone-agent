@@ -1,7 +1,7 @@
 {
- "versionCode": 5,
- "versionName": "1.4",
+ "versionCode": 6,
+ "versionName": "2.0",
  "apkUrl": "https://github.com/lentjay-AI-tech/phone-agent/releases/download/latest-apk/app-debug.apk",
- "notes": "Auto-update: checks GitHub on open + every 6 hours, downloads in background, 1-tap install, personas/memory preserved. Stable signing key from now on.",
+ "notes": "Forge v2.0: all 17 REA tools in one app, tabs + long-press definitions. Phone Agent inside its tab. Updates in place, data kept.",
  "minVersionCode": 1
 }
