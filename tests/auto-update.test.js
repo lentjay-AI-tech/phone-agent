@@ -8,7 +8,7 @@ const html=fs.readFileSync('app/phone.html','utf8');const forge=fs.readFileSync(
 const upd=fs.readFileSync('app/update.js','utf8');
 ok('version.json code==gradle',v.versionCode===+g.match(/versionCode (\d+)/)[1]);
 ok('version.json name==gradle',v.versionName===g.match(/versionName '([^']+)'/)[1]);
-ok('v2.0 code6',v.versionCode===6&&v.versionName==='2.0');
+ok('v2.1 code7',v.versionCode===7&&v.versionName==='2.1');
 ok('apk url stable',/releases\/download\/latest-apk\/app-debug\.apk$/.test(v.apkUrl));
 ok('checks version.json raw',kt.includes('raw.githubusercontent.com/lentjay-AI-tech/phone-agent/main/version.json'));
 ok('periodic 6h',/PERIODIC_MS = 6L/.test(kt)&&/6\*60\*60\*1000/.test(upd));

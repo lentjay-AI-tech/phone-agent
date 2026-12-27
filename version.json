@@ -1,7 +1,7 @@
 {
- "versionCode": 6,
- "versionName": "2.0",
+ "versionCode": 7,
+ "versionName": "2.1",
  "apkUrl": "https://github.com/lentjay-AI-tech/phone-agent/releases/download/latest-apk/app-debug.apk",
- "notes": "Forge v2.0: all 17 REA tools in one app, tabs + long-press definitions. Phone Agent inside its tab. Updates in place, data kept.",
+ "notes": "Forge v2.1: 33 tabs (Home + 32 tools incl. TubeBuddy/ViewStats/Opus/Descript/Submagic/Store/Metric/Fanout/Studio/Spotter forges), hover/long-press definitions. Updates in place, data kept.",
  "minVersionCode": 1
 }

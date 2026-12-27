@@ -1,6 +1,6 @@
 plugins{id 'com.android.application';id 'org.jetbrains.kotlin.android'}
 android{namespace 'com.lent.phoneagent';compileSdk 35
- defaultConfig{applicationId 'com.lent.phoneagent';minSdk 26;targetSdk 35;versionCode 6;versionName '2.0'}
+ defaultConfig{applicationId 'com.lent.phoneagent';minSdk 26;targetSdk 35;versionCode 7;versionName '2.1'}
  signingConfigs{
   // Stable signing (GitHub secrets) so every update installs over the last, data preserved.
   stable{
